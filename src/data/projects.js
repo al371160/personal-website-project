@@ -1674,11 +1674,11 @@ export const projects = [
     comingSoon: true,
     thumbnail: {
       type: "photo",
-      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1795332497/01be5a97-9032-4f31-8b9c-4efa4849cc38.png",
+      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796025012/Screenshot_2026-11-23_at_5.05.59_PM.png",
     },
     hero: {
       type: "image",
-      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1795204456/440fc530-36db-4cfa-8e25-9002d9c28d9b.png",
+      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796024997/Screenshot_2026-11-30_at_2.49.40_AM.png",
     },
     meta: {
       role: "",
