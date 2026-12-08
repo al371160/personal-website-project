@@ -1666,31 +1666,121 @@ export const projects = [
     ],
   },
   {
-    // Empty project: the creeper in the home pool links here. Fill in when ready.
+    // The creeper in the home pool links here. The class repo is private, so only the video is linked.
     slug: "minecraft",
-    title: "Minecraft",
-    category: "Game",
-    description: "A new Minecraft project. Details coming soon.",
-    comingSoon: true,
+    title: "DuneCraft",
+    category: "Game / Graphics",
+    description: "A Dune-inspired voxel engine in C++ and OpenGL, with two planets, sandworms, and ships",
+    links: [
+      { url: "https://www.youtube.com/watch?v=06hF2ZnMpJM", label: "Watch Video" },
+    ],
     thumbnail: {
       type: "photo",
-      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796025012/Screenshot_2026-11-23_at_5.05.59_PM.png",
+      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796629407/bbaab466-14b4-4d19-b4cd-a6cc4cef56d1.png",
     },
     hero: {
       type: "image",
-      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796024997/Screenshot_2026-11-30_at_2.49.40_AM.png",
+      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796697156/Screenshot_2026-12-07_at_12.31.29_PM.png",
     },
     meta: {
-      role: "",
-      collaborators: "",
-      duration: "",
-      tools: "",
+      role: "Graphics Programmer",
+      collaborators: "Jason Chen, Richmond Yang",
+      duration: "Nov – Dec 2026",
+      tools: "C++, OpenGL, GLSL, Qt",
     },
     content: [
       {
         type: "text",
         title: "Overview",
-        body: "Coming soon.",
+        body: [
+          "For our CIS 4600 final project, three of us built a Minecraft-style voxel engine from scratch and set it in the world of Dune. You can switch between two planets: Caladan, with its oceans, forests, and ships, and Arrakis, with its dunes, caverns, and sandworms.",
+          "I built the chunk system and texturing early on, then the planet system, sand physics, sandworms, ships, and the Arrakis terrain. Jason Chen led procedural terrain, biomes, and structures. Richmond Yang led the player, multithreading, and the rendering pipeline, including the atmosphere, reflections, and shadows.",
+        ],
+      },
+      {
+        type: "youtube",
+        src: "06hF2ZnMpJM",
+        caption: "Final milestone video",
+      },
+      {
+        type: "text",
+        title: "Two planets, one engine",
+        body: "Switching planets resets the terrain, the player's position, and the parameters behind each world. I moved those parameters into one configuration file, with separate rules for structures and entities, so changing one planet never affects the other. The hard part was finding and rewiring every hard-coded value across the graphics code.",
+      },
+      {
+        type: "text",
+        title: "Arrakis",
+        body: "Arrakis has its own noise function, with dunes shaped by wind noise and cave openings that lead down to sietches, which are underwater caverns. I masked out Caladan's biomes to get broad desert and mountain regions, and added extreme temperatures to the climate system for biomes that only exist here. Bloom and a hazy air distortion finish the look.",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796578921/Screenshot_2026-12-06_at_12.41.30_PM.png",
+        caption: "Desert dunes",
+      },
+      {
+        type: "text",
+        title: "Sandworms and flying sand",
+        body: [
+          "Placing a thumper summons a sandworm within a few seconds, and each of the two thumper types sends it along a different path. The worm is a chain of cylinder meshes that blasts apart the sand around it on every tick.",
+          "The blasted blocks become rigid bodies that spin, fly, and embed themselves in the ground. Thousands of their faces are batched into one model and uploaded again every frame. Instanced rendering is the next step, to cut the memory each draw call needs.",
+          "I also added bullet time, which shrinks the time step for specific entities so they appear to move in slow motion.",
+        ],
+      },
+      {
+        type: "text",
+        title: "Ships over Caladan",
+        body: "The Atreides ships cycle between takeoff and landing at set landing zones. Their shape doesn't fit the block grid, so I wrote a separate renderer to assemble their faces and send them to the GPU each frame. They are also included in the ray tracing and shadows of our final rendering pipeline.",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796629407/bbaab466-14b4-4d19-b4cd-a6cc4cef56d1.png",
+        caption: "Atreides ships above a frozen lake",
+      },
+      {
+        type: "text",
+        title: "Chunks, textures, and scheduling",
+        body: "I started with the chunk system, which combines a chunk's block faces into interleaved vertex data and uploads it in one go. I then added textures, animated textures, and separate opaque and transparent geometry. On top of Richmond's multithreading, I built a scheduler that tracks when a chunk needs redrawing because a neighbor finished, and prioritizes chunks closest to the player.",
+      },
+      {
+        type: "text",
+        title: "Earlier milestones",
+        body: "The terrain, biomes, and lighting in these shots are largely Jason and Richmond's work.",
+      },
+      {
+        type: "gallery",
+        columns: 1,
+        items: [
+          {
+            type: "image",
+            src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796697223/8eb2c5eb-c2bb-42c8-b285-acd53a3b3160.png",
+            caption: "Forest above a lake",
+          },
+          {
+            type: "image",
+            src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796617294/2ed79b61-25d2-4010-8758-7fed4bf3c991.png",
+            caption: "Low sun on a mountain, reflected in the water",
+          },
+          {
+            type: "image",
+            src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796578732/ffcb1d6c-c49c-4421-b3ec-dfde1ba97568.png",
+            caption: "Ice breaking up below the cliffs",
+          },
+          {
+            type: "image",
+            src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1796578635/5674712e-0f52-45bf-b385-8a96d3f5e1f0.png",
+            caption: "Snowy trees across from a green shoreline",
+          },
+        ],
+      },
+      {
+        type: "youtube",
+        src: "fHfQH1YDPPA",
+        caption: "Milestone 2: textures, multithreading, caves, and the first sandworm",
+      },
+      {
+        type: "youtube",
+        src: "EaOL8n6XlcM",
+        caption: "Milestone 1: chunks, procedural terrain, and player movement",
       },
     ],
   },
