@@ -1742,11 +1742,6 @@ export const projects = [
         body: "I started with the chunk system, which combines a chunk's block faces into interleaved vertex data and uploads it in one go. I then added textures, animated textures, and separate opaque and transparent geometry. On top of Richmond's multithreading, I built a scheduler that tracks when a chunk needs redrawing because a neighbor finished, and prioritizes chunks closest to the player.",
       },
       {
-        type: "text",
-        title: "Earlier milestones",
-        body: "The terrain, biomes, and lighting in these shots are largely Jason and Richmond's work.",
-      },
-      {
         type: "gallery",
         columns: 1,
         items: [
@@ -1771,6 +1766,10 @@ export const projects = [
             caption: "Snowy trees across from a green shoreline",
           },
         ],
+      },
+      {
+        type: "text",
+        title: "Earlier milestones",
       },
       {
         type: "youtube",
