@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "pieces": [
+    {
+      "id": "src/index.css#--pond-size-duck",
+      "file": "src/index.css",
+      "name": "--pond-size-duck",
+      "label": "Duck",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-beaker",
+      "file": "src/index.css",
+      "name": "--pond-size-beaker",
+      "label": "Beaker (Penn Labs)",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-car",
+      "file": "src/index.css",
+      "name": "--pond-size-car",
+      "label": "Race car",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-phone",
+      "file": "src/index.css",
+      "name": "--pond-size-phone",
+      "label": "Phone (Pact)",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-boba",
+      "file": "src/index.css",
+      "name": "--pond-size-boba",
+      "label": "Boba (Orble Tea)",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-creeper",
+      "file": "src/index.css",
+      "name": "--pond-size-creeper",
+      "label": "Creeper (DuneCraft)",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-resume",
+      "file": "src/index.css",
+      "name": "--pond-size-resume",
+      "label": "Résumé",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-github",
+      "file": "src/index.css",
+      "name": "--pond-size-github",
+      "label": "GitHub ball",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-linkedin",
+      "file": "src/index.css",
+      "name": "--pond-size-linkedin",
+      "label": "LinkedIn ball",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-email",
+      "file": "src/index.css",
+      "name": "--pond-size-email",
+      "label": "Email ball",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-itch",
+      "file": "src/index.css",
+      "name": "--pond-size-itch",
+      "label": "itch.io ball",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-x",
+      "file": "src/index.css",
+      "name": "--pond-size-x",
+      "label": "X ball",
+      "kind": "number",
+      "unit": "",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05,
+      "isGuess": false
+    },
+    {
+      "id": "src/index.css#--pond-size-all",
+      "file": "src/index.css",
+      "name": "--pond-size-all",
+      "label": "All models",
+      "kind": "number",
+      "unit": "",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.05,
+      "isGuess": false
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pond-model-sizes",
+      "title": "Pond model sizes",
+      "folder": "src",
+      "pieces": [
+        "src/index.css#--pond-size-duck",
+        "src/index.css#--pond-size-beaker",
+        "src/index.css#--pond-size-car",
+        "src/index.css#--pond-size-phone",
+        "src/index.css#--pond-size-boba",
+        "src/index.css#--pond-size-creeper",
+        "src/index.css#--pond-size-resume",
+        "src/index.css#--pond-size-github",
+        "src/index.css#--pond-size-linkedin",
+        "src/index.css#--pond-size-email",
+        "src/index.css#--pond-size-itch",
+        "src/index.css#--pond-size-x",
+        "src/index.css#--pond-size-all"
+      ],
+      "x": -11.3,
+      "y": 3.9
+    }
+  ],
+  "saves": [
+    {
+      "at": "2026-12-09T02:58:33.731Z",
+      "changes": [
+        {
+          "piece": "src/index.css#--pond-size-creeper",
+          "from": "1",
+          "to": "1.55"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T02:58:38.683Z",
+      "changes": [
+        {
+          "piece": "src/index.css#--pond-size-creeper",
+          "from": "1.55",
+          "to": "4"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T02:58:44.523Z",
+      "changes": [
+        {
+          "piece": "src/index.css#--pond-size-creeper",
+          "from": "4",
+          "to": "1.2"
+        }
+      ]
+    }
+  ]
+}

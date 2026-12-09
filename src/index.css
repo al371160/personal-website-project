@@ -7,6 +7,21 @@
 :root {
   --page-gutter: 28px;
   --page-max: 1500px;
+
+  /* Homepage pond models, read by PoolScene.js */
+  --pond-size-all: 1.55; /* every model at once, 0.5 to 3 */
+  --pond-size-duck: 0.65; /* rubber duck, 0.2 to 4 */
+  --pond-size-resume: 1; /* résumé papers, 0.2 to 4 */
+  --pond-size-github: 1; /* GitHub ball, 0.2 to 4 */
+  --pond-size-linkedin: 1; /* LinkedIn ball, 0.2 to 4 */
+  --pond-size-email: 1; /* email ball, 0.2 to 4 */
+  --pond-size-itch: 1; /* itch.io ball, 0.2 to 4 */
+  --pond-size-x: 1; /* X ball, 0.2 to 4 */
+  --pond-size-car: 1; /* race car, Penn Electric Racing, 0.2 to 4 */
+  --pond-size-beaker: 2; /* beaker, Penn Labs, 0.2 to 4 */
+  --pond-size-phone: 1; /* phone, Pact, 0.2 to 4 */
+  --pond-size-boba: 1; /* boba cup, Orble Tea, 0.2 to 4 */
+  --pond-size-creeper: 1.2; /* creeper, DuneCraft, 0.2 to 4 */
 }
 
 html {

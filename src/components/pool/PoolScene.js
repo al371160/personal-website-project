@@ -20,8 +20,9 @@ import * as P from "./props";
 const RESUME_URL = "https://drive.google.com/file/d/1ymN-Ky85-mRS6CXPyQgMFEpfVzVcquae/view?usp=drive_link";
 
 // Everything floating in the pool. `href` makes it a link; `duck` opens the message card.
+// Sizes are the --pond-size-<id> variables in index.css.
 const PROPS = [
-  { id: "duck", kind: "duck", label: "Talk to the duck", duck: true, scale: 0.65 },
+  { id: "duck", kind: "duck", label: "Talk to the duck", duck: true },
   { id: "resume", kind: "files", label: "Résumé (a little wet)", href: RESUME_URL },
   { id: "github", kind: "logo", logo: "github", label: "GitHub", href: "https://github.com/al371160" },
   { id: "linkedin", kind: "logo", logo: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/alexander-liu-282739206/" },
@@ -31,7 +32,7 @@ const PROPS = [
   // project props: click opens the project page, hover shows its hero image
   { id: "car", kind: "car", project: "penn-electric-racing" },
   // the case study: bigger than the rest and always starts in the middle
-  { id: "beaker", kind: "beaker", project: "penn-labs", scale: 2, center: true },
+  { id: "beaker", kind: "beaker", project: "penn-labs", center: true },
   { id: "phone", kind: "phone", project: "pact" },
   { id: "boba", kind: "boba", project: "orble-tea" },
   { id: "creeper", kind: "creeper", project: "minecraft" },
@@ -95,7 +96,6 @@ const FLOOR_Y = -1.15;
 const WAVE_C2 = 0.04;
 const WAVE_DAMP = 0.995;
 const CAUSTIC_RES = 2048;
-const PROP_SCALE = 1.55; // size of everything floating
 const SIM_TO_CAUSTIC = 2.2; // how strongly ripples bend the caustics
 // Tilt-shift: sharp band across the middle, blur toward the front, back and sides.
 const TILT = { enabled: true, focus: 0.52, band: 0.14, ramp: 0.32, maxBlur: 8, side: 0.45 };
@@ -240,6 +240,12 @@ function dropTexture() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+// A plain-number CSS variable from :root.
+function cssNumber(name, fallback) {
+  const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return value > 0 ? value : fallback;
 }
 
 // Remember where every prop is, so returning to the page (or reloading)
@@ -518,6 +524,15 @@ export default function PoolScene({ onFirstFrame }) {
       if (p.kind === "beach") return P.beachBall();
       return P[p.kind]();
     };
+    let propScale = 1; // size of everything floating
+    const applySizes = (list) => {
+      propScale = cssNumber("--pond-size-all", 1.55);
+      for (const o of list) {
+        o.scale = propScale * cssNumber(`--pond-size-${o.id}`, 1);
+        o.radius = o.baseRadius * o.scale * (MODELS[o.kind]?.size ?? 1);
+        o.draft = o.baseDraft * o.scale;
+      }
+    };
     const objs = PROPS.map((p, index) => {
       const built = build(p);
       const g = built.group;
@@ -569,15 +584,20 @@ export default function PoolScene({ onFirstFrame }) {
       }
       return {
         ...p, ...built, index, group: g,
-        scale: PROP_SCALE * (p.scale ?? 1),
-        radius: built.radius * PROP_SCALE * (p.scale ?? 1) * (MODELS[p.kind]?.size ?? 1),
-        draft: built.draft * PROP_SCALE * (p.scale ?? 1),
+        baseRadius: built.radius, baseDraft: built.draft,
         x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0,
         yaw: Math.random() * Math.PI * 2, vyaw: (Math.random() - 0.5) * 0.3,
         roll: new THREE.Quaternion(), baseQuat: new THREE.Quaternion(), hover: 0, spinBoost: 0, frozen: false,
         dispY: 0, clear: 0, settling: false, wet: 1, dripAt: 0, bobPhase: Math.random() * Math.PI * 2,
       };
     });
+    applySizes(objs);
+    // in development, resize in place when index.css is hot-reloaded
+    let styleWatcher = null;
+    if (process.env.NODE_ENV === "development") {
+      styleWatcher = new MutationObserver(() => applySizes(objs));
+      styleWatcher.observe(document.head, { childList: true, subtree: true, characterData: true });
+    }
     // thick white outline (inverted hull) shown on the hovered/held prop
     const FLAT_GEO = /Plane|Circle/;
     const addOutline = (o, root) => {
@@ -1101,7 +1121,7 @@ export default function PoolScene({ onFirstFrame }) {
           o.vz = (nz - o.z) / Math.max(dt, 1e-3);
           o.x = nx;
           o.z = nz;
-          const hold = heightAt(o.x, o.z) - o.draft + 0.45 * PROP_SCALE;
+          const hold = heightAt(o.x, o.z) - o.draft + 0.45 * propScale;
           o.y += (hold - o.y) * k;
           o.vy = 0;
           const sp = Math.hypot(o.vx, o.vz);
@@ -1118,7 +1138,7 @@ export default function PoolScene({ onFirstFrame }) {
           o.group.quaternion.copy(o.baseQuat);
           const face = faceCamera(o);
           if (face) o.group.quaternion.slerp(face, ease(o.hover));
-          showProp(o, o.y + ease(o.hover) * 0.28 * PROP_SCALE, dt);
+          showProp(o, o.y + ease(o.hover) * 0.28 * propScale, dt);
           continue;
         }
         const e = 0.25;
@@ -1154,7 +1174,7 @@ export default function PoolScene({ onFirstFrame }) {
         const footprint =
           (heightAt(o.x, o.z) * 2 + heightAt(o.x + fr, o.z) + heightAt(o.x - fr, o.z) + heightAt(o.x, o.z + fr) + heightAt(o.x, o.z - fr)) / 6;
         // slow individual bob on top of the ripples
-        const bob = reduceMotion ? 0 : Math.sin(clock * 1.1 + o.bobPhase) * 0.035 * PROP_SCALE;
+        const bob = reduceMotion ? 0 : Math.sin(clock * 1.1 + o.bobPhase) * 0.035 * propScale;
         const surface = Math.max(-0.035, Math.min(0.05, footprint)) - o.draft + bob;
         if (o.settling) {
           // released: glide back down to the water instead of springing
@@ -1202,7 +1222,7 @@ export default function PoolScene({ onFirstFrame }) {
         }
         // floating props follow the water directly; lifts/turns ease via showProp
         if (!o.settling && o.hover < 0.001 && o.clear < 0.001) o.dispY = o.y;
-        showProp(o, o.y + ease(o.hover) * 0.28 * PROP_SCALE, dt);
+        showProp(o, o.y + ease(o.hover) * 0.28 * propScale, dt);
       }
 
       // collisions
@@ -1431,6 +1451,7 @@ export default function PoolScene({ onFirstFrame }) {
       saveLayout(objs);
       stop();
       ro.disconnect();
+      styleWatcher?.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       canvas.removeEventListener("pointermove", onMove);
