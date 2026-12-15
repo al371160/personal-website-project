@@ -1912,7 +1912,6 @@ export const COLLECTIONS = {
       "penn-electric-racing",
       "pact",
       "nasa-apps",
-      "zplot",
       "government-ui-project",
       "mosaic",
     ],
