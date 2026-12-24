@@ -7,7 +7,7 @@ import VideoPlayer from "./VideoPlayer";
 const CARD_WIDTH = 1200;
 const PREVIEW_SECONDS = 8;
 
-export default function GalleryCard({ slug, title, hero, featured = false, comingSoon = false }) {
+export default function GalleryCard({ slug, title, hero, note, featured = false, comingSoon = false }) {
   const videoRef = useRef(null);
   const isVideo = hero?.type === "video";
   const featuredClass = featured ? " gallery-card--featured" : "";
@@ -59,6 +59,7 @@ export default function GalleryCard({ slug, title, hero, featured = false, comin
       <div className="gallery-meta">
         <span className="gallery-title">{title}</span>
       </div>
+      {note && <p className="gallery-note">{note}</p>}
     </Link>
   );
 }

@@ -24,7 +24,7 @@ function useColumnCount() {
   return count;
 }
 
-export default function ProjectGallery({ projects, columns: fixedColumns }) {
+export default function ProjectGallery({ projects, columns: fixedColumns, notes }) {
   const responsiveCount = useColumnCount();
   const columnCount = fixedColumns ?? responsiveCount;
 
@@ -45,6 +45,7 @@ export default function ProjectGallery({ projects, columns: fixedColumns }) {
               slug={project.slug}
               title={project.title}
               hero={project.thumbnail}
+              note={notes?.[project.slug]}
               featured={i === 0}
               comingSoon={project.comingSoon}
             />

@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import { optimizeImage } from "../utils/cloudinary";
 import CompareSlider from "./CompareSlider";
 import AnimatedFigure from "./AnimatedFigure";
-import ScrollReveal from "./ScrollReveal";
 import VideoPlayer from "./VideoPlayer";
 import YouTubePlaylist from "./YouTubePlaylist";
 import { sectionId } from "../utils/sectionId";
@@ -81,19 +80,6 @@ export default function DetailContentBlock({ block, index }) {
 
   if (block.type === "animation") {
     return <AnimatedFigure key={index} name={block.name} caption={block.caption} />;
-  }
-
-  if (block.type === "reveal") {
-    return (
-      <ScrollReveal
-        key={index}
-        before={block.before}
-        after={block.after}
-        beforeLine={block.beforeLine}
-        afterLine={block.afterLine}
-        caption={block.caption}
-      />
-    );
   }
 
   if (block.type === "compare") {

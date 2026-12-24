@@ -28,6 +28,8 @@ export default function Collection({ name, onReady, onProgress }) {
   }
 
   const links = collection.links || [];
+  const lead = collection.lead ? projects[0] : null;
+  const rest = lead ? projects.slice(1) : projects;
 
   return (
     <main className="page" ref={pageRef}>
@@ -52,7 +54,8 @@ export default function Collection({ name, onReady, onProgress }) {
       )}
 
       <section className="archive-section">
-        <ProjectGallery projects={projects} columns={collection.columns} />
+        {lead && <ProjectGallery projects={[lead]} columns={1} notes={collection.notes} />}
+        <ProjectGallery projects={rest} columns={collection.columns} notes={collection.notes} />
       </section>
     </main>
   );

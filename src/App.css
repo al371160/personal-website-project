@@ -688,6 +688,11 @@
   align-items: start;
 }
 
+/* Collections with a full-width lead stack two galleries */
+.gallery + .gallery {
+  margin-top: 20px;
+}
+
 .gallery-column {
   display: flex;
   flex-direction: column;
@@ -730,6 +735,17 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   color: #ffffff;
+}
+
+/* Optional line under the title, used by curated collections */
+.gallery-note {
+  margin: 4px 0 12px;
+  max-width: 56ch;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.6);
 }
 
 /* Title hover — simple underline, matching the other link hovers */
@@ -1806,63 +1822,11 @@
   }
 }
 
-/* Old screenshot to live redesign, pinned while it plays, see ScrollReveal.js */
-.reveal-track {
-  position: relative;
-  height: 520vh;
-}
-
-.reveal-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  padding-top: 60px;
-  display: flex;
-  align-items: center;
-  /* clip, not hidden, so the stage is never a scroll container */
-  overflow: clip;
-}
-
-.reveal-group {
+/* As a hero, the whole demo fits on screen under the top bar */
+.detail-hero-embed {
   width: 100%;
-}
-
-.reveal-lines {
-  display: grid;
-  margin-bottom: 16px;
-}
-
-.reveal-lines .reveal-line {
-  grid-area: 1 / 1;
-}
-
-.reveal-line {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.reveal-plate {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  max-height: calc(100svh - 200px);
-}
-
-.reveal-shot {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  will-change: transform, opacity, filter;
-}
-
-.reveal-still .reveal-plate {
-  margin: 12px 0 32px;
-  overflow: auto;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100svh - 100px);
 }
 
 /* Prose on the dark field */
@@ -2058,17 +2022,13 @@
     gap: 20px 16px;
   }
 
-  .detail-visit-btn {
-    width: 100%;
-  }
-
-  .reveal-plate {
+  .detail-hero-embed {
     aspect-ratio: auto;
     height: 66svh;
   }
 
-  .reveal-line {
-    font-size: 20px;
+  .detail-visit-btn {
+    width: 100%;
   }
 }
 

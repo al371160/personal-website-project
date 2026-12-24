@@ -7,7 +7,9 @@ export default function CompareSlider({ before, after, beforeCaption, afterCapti
   const frameRef = useRef(null);
   const dragRef = useRef(null);
   const [pos, setPos] = useState(50);
-  const [ratio, setRatio] = useState(1024 / 549);
+  const [ratios, setRatios] = useState({});
+  // The frame takes the shorter image's shape; the taller one is cropped to its top.
+  const ratio = Math.max(...Object.values(ratios), 0) || 1024 / 549;
 
   function moveTo(clientX) {
     const rect = frameRef.current.getBoundingClientRect();
@@ -67,9 +69,10 @@ export default function CompareSlider({ before, after, beforeCaption, afterCapti
     }
   }
 
-  function onBeforeLoad(event) {
-    const { naturalWidth, naturalHeight } = event.currentTarget;
-    if (naturalWidth && naturalHeight) setRatio(naturalWidth / naturalHeight);
+  function onLoad(side, { naturalWidth, naturalHeight }) {
+    if (naturalWidth && naturalHeight) {
+      setRatios((prev) => ({ ...prev, [side]: naturalWidth / naturalHeight }));
+    }
   }
 
   return (
@@ -96,13 +99,14 @@ export default function CompareSlider({ before, after, beforeCaption, afterCapti
           src={optimizeImage(after, FULL_WIDTH)}
           alt={afterCaption || "After"}
           draggable={false}
+          onLoad={(event) => onLoad("after", event.currentTarget)}
         />
         <img
           className="compare-img compare-img--before"
           src={optimizeImage(before, FULL_WIDTH)}
           alt={beforeCaption || "Before"}
           draggable={false}
-          onLoad={onBeforeLoad}
+          onLoad={(event) => onLoad("before", event.currentTarget)}
           style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
         />
         <div className="compare-bar" style={{ left: `${pos}%` }} aria-hidden="true">

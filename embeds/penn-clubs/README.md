@@ -28,5 +28,6 @@ Penn Clubs. Add `?tab=member`, `?tab=events` and so on to open another tab.
   server's rules. Google Forms import adds a sample form, and Sheets export is off
 - `shims/`: also replaces the Next.js router and turns off analytics and Sentry
 - The `*-before.webp` files in the output are the old pages rendered from `master` as of
-  December 2026, and the `*-poster.webp` files show while the embed loads. The build
+  December 2026, and the `*-poster.webp` files are the redesign, shown
+  against them in the Penn Labs before/after sliders. The build
   leaves them alone, so recapture the posters if the first screen changes.

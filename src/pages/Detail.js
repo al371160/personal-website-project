@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { projects } from "../data/projects";
 import DetailContentBlock from "../components/DetailContentBlock";
+import EmbedFrame from "../components/EmbedFrame";
 import SectionLinks from "../components/SectionLinks";
 import VideoPlayer from "../components/VideoPlayer";
 import { useEffect, useRef } from "react";
@@ -13,6 +14,13 @@ function HeroMedia({ media, title }) {
   if (!media) return <div className="detail-hero-empty">Coming soon</div>;
   if (media.type === "video") {
     return <VideoPlayer src={media.src} width={VIDEO_WIDTH} title={title} />;
+  }
+  if (media.type === "embed") {
+    return (
+      <div className="detail-hero-embed">
+        <EmbedFrame src={media.src} title={media.title || title} poster={media.poster} />
+      </div>
+    );
   }
   if (media.type === "youtube") {
     return (

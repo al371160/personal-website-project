@@ -47,9 +47,9 @@ All project content lives in **`src/data/projects.js`** as a plain JS array. Eac
 
 The project intro (`meta.roleDescription`) is folded into the `Overview` text block as its first paragraph; without an Overview block it renders under the details grid (falling back to `description`). Most projects now write one combined paragraph directly in the Overview body and omit `roleDescription`.
 
-  - Reveal: `{type: "reveal", before: {src, alt}, after: {src, title, poster}, beforeLine, afterLine, caption?}` — pinned scroll from an old screenshot to a live embed (`ScrollReveal.js`)
+  - Compare: `{type: "compare", before, after, beforeCaption?, afterCaption?}` — before/after images with a draggable vertical bar (`CompareSlider.js`); the frame takes the shorter image's shape and crops the other to its top
 
-Live demos in reveal blocks are iframes (`EmbedFrame.js`). Until one is clicked, the cursor over it is a "Click to focus" pill; full screen and exit are at its bottom left. The Penn Clubs embed is built output in `public/embeds/penn-clubs`; its source and build steps are in `embeds/penn-clubs/README.md`.
+A `hero` can be a live demo: `{type: "embed", src, title, poster}`, an iframe (`EmbedFrame.js`). Until it is clicked, the cursor over it is a "Click to focus" pill; full screen and exit are at its bottom left. The Penn Clubs demo, the Penn Labs hero, is built output in `public/embeds/penn-clubs`; its source and build steps are in `embeds/penn-clubs/README.md`.
 
 `sectionLinks: true` on a project lists its titled text blocks as links under the title (`SectionLinks.js`).
 

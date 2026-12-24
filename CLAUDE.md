@@ -20,6 +20,8 @@ This is a **Create React App** personal portfolio site (React 19, react-router-d
 - `/` → `src/pages/Home.js` — bio/links section + project gallery grid
 - `/work/:slug` → `src/pages/Detail.js` — individual project detail page
 
+- `/disney` → `src/pages/Collection.js` — unlisted gallery curated for a job application (`COLLECTIONS.disney` in `projects.js`; `notes` adds a line under each card)
+
 ### Data
 
 All project content lives in **`src/data/projects.js`** as a plain JS array. Each project has:
@@ -32,9 +34,9 @@ All project content lives in **`src/data/projects.js`** as a plain JS array. Eac
   - Text: `{type: "text", title?, body}` — sans-serif prose section (distinct from captions); `body` is a string or paragraph array
   - Gallery: `{type: "gallery", columns?: 1|2|3, items: [{type, src, caption?}]}` — grid of media with optional per-item captions
 
-  - Reveal: `{type: "reveal", before: {src, alt}, after: {src, title, poster}, beforeLine, afterLine, caption?}` — pinned scroll from an old screenshot to a live embed (`ScrollReveal.js`)
+  - Compare: `{type: "compare", before, after, beforeCaption?, afterCaption?}` — before/after images with a draggable vertical bar (`CompareSlider.js`); the frame takes the shorter image's shape and crops the other to its top
 
-Live demos in reveal blocks are iframes (`EmbedFrame.js`). Until one is clicked, the cursor over it is a "Click to focus" pill; full screen and exit are at its bottom left. The Penn Clubs embed is built output in `public/embeds/penn-clubs`; its source and build steps are in `embeds/penn-clubs/README.md`.
+A `hero` can be a live demo: `{type: "embed", src, title, poster}`, an iframe (`EmbedFrame.js`). Until it is clicked, the cursor over it is a "Click to focus" pill; full screen and exit are at its bottom left. The Penn Clubs demo, the Penn Labs hero, is built output in `public/embeds/penn-clubs`; its source and build steps are in `embeds/penn-clubs/README.md`.
 
 `sectionLinks: true` on a project lists its titled text blocks as links under the title (`SectionLinks.js`).
 

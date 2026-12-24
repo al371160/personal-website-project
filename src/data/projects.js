@@ -9,8 +9,10 @@ export const projects = [
       src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1798090754/0bad92fe-8642-451c-9cb8-1f0210b5eccc.png",
     },
     hero: {
-      type: "image",
-      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1798090754/0bad92fe-8642-451c-9cb8-1f0210b5eccc.png",
+      type: "embed",
+      src: "/embeds/penn-clubs/index.html",
+      title: "Penn Clubs admin, live demo",
+      poster: "/embeds/penn-clubs/edit-poster.webp",
     },
     sectionLinks: true,
     meta: {
@@ -39,19 +41,11 @@ export const projects = [
         body: "Eleven tabs sat in one row that ran off the edge of the screen, while the actual content was squeezed into a narrow column in the middle of the page. Officers had to scroll sideways just to find a page, and two of those tabs did the same job.",
       },
       {
-        type: "reveal",
-        beforeLine: "The old Edit Club page.",
-        afterLine: "The redesign.",
-        before: {
-          src: "/embeds/penn-clubs/edit-before.webp",
-          alt: "The old Edit Club page: a tab row cut off at the edge above a narrow column of fields",
-        },
-        after: {
-          src: "/embeds/penn-clubs/index.html",
-          title: "Edit Club page with the sidebar, live demo",
-          poster: "/embeds/penn-clubs/edit-poster.webp",
-        },
-        caption: "Use the sidebar to move between pages. Recruitment and Applications are now one section, and rarely used pages sit under \"More.\"",
+        type: "compare",
+        before: "/embeds/penn-clubs/edit-before.webp",
+        after: "/embeds/penn-clubs/edit-poster.webp",
+        beforeCaption: "Before. Eleven tabs run off the edge above a narrow column.",
+        afterCaption: "After. A sidebar groups pages by task, and cards fill the width.",
       },
       {
         type: "callout",
@@ -65,19 +59,11 @@ export const projects = [
         body: "Messaging members meant ticking checkboxes one row at a time, with no way to filter by status first. Acceptance and rejection emails went out without a preview, so officers couldn't check what an applicant would actually read. Being able to preview and edit them, the officer we surveyed said, \"would be huge.\"",
       },
       {
-        type: "reveal",
-        beforeLine: "The old members page.",
-        afterLine: "The redesign.",
-        before: {
-          src: "/embeds/penn-clubs/members-before.webp",
-          alt: "The old membership tab: invites, an invite form and requests stacked above the member list",
-        },
-        after: {
-          src: "/embeds/penn-clubs/index.html?tab=member",
-          title: "Members page, live demo",
-          poster: "/embeds/penn-clubs/members-poster.webp",
-        },
-        caption: "Select a few members, filter by role, or open New Message. The people are placeholders.",
+        type: "compare",
+        before: "/embeds/penn-clubs/members-before.webp",
+        after: "/embeds/penn-clubs/members-poster.webp",
+        beforeCaption: "Before. Invites and forms are stacked above the member list.",
+        afterCaption: "After. The list comes first, with search, filters and messaging. The people are placeholders.",
       },
       {
         type: "callout",
@@ -91,19 +77,11 @@ export const projects = [
         body: "Creating an application meant working through one long page that mixed responses, status buttons, extensions, questions and emails, split across two tabs that looked like duplicates. Nothing told an officer where to start or when they were done.",
       },
       {
-        type: "reveal",
-        beforeLine: "The old recruitment page.",
-        afterLine: "The redesign.",
-        before: {
-          src: "/embeds/penn-clubs/recruitment-before.webp",
-          alt: "The old recruitment tab: instructions, a table of applications and a long creation form on one page",
-        },
-        after: {
-          src: "/embeds/penn-clubs/index.html?tab=recruitment",
-          title: "Application question builder, live demo",
-          poster: "/embeds/penn-clubs/recruitment-poster.webp",
-        },
-        caption: "Add a question, split the form into sections, or send applicants to a section based on their answer.",
+        type: "compare",
+        before: "/embeds/penn-clubs/recruitment-before.webp",
+        after: "/embeds/penn-clubs/recruitment-poster.webp",
+        beforeCaption: "Before. Instructions, applications and a long form share one page.",
+        afterCaption: "After. Each application has its own Questions, Responses and Settings.",
       },
       {
         type: "callout",
@@ -1964,6 +1942,34 @@ export const COLLECTIONS = {
       "rum-rush",
     ],
   },
+  // Curated for one job application. Unlisted: reached by link, not from the nav,
+  // and its projects still show up under More Work.
+  disney: {
+    unlisted: true,
+    lead: true, // first project full width, the rest in the grid below
+    intro:
+      "Work I picked for Disney's UX Design Intern role: products shaped by the people who use them, prototyped in code, and built across web, mobile, AR, and games.",
+    links: [
+      { label: "Résumé", href: "https://drive.google.com/file/d/1ymN-Ky85-mRS6CXPyQgMFEpfVzVcquae/view?usp=drive_link" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/alexander-liu-282739206/" },
+      { label: "Email", href: "mailto:aliu10@seas.upenn.edu" },
+    ],
+    slugs: ["penn-labs", "provelis", "pact", "clockwork-climb", "omni", "minecraft"],
+    notes: {
+      "penn-labs":
+        "A club admin dashboard redesigned around three needs we heard from a club officer, taken from Figma to working prototypes. Try the live demo inside.",
+      provelis:
+        "A recruiting console of around 40 screens. Hiring managers found my first version confusing, so I rebuilt it around how they already work.",
+      pact:
+        "A mobile app that turns shared memories into flowers on a map of your city. I owned the map, from raw street data to custom shaders.",
+      "clockwork-climb":
+        "A puzzle game designed for both phones and PC. I led a team of five, and playtests with students and faculty shaped the gestures, camera, and UI.",
+      omni:
+        "An AI assistant for making tools in AR by voice and touch. I led the UI, from layout and motion to the iOS build.",
+      minecraft:
+        "A Dune-inspired voxel world built from scratch in C++ with two teammates. I made the planet system, sandworms, and ships.",
+    },
+  },
 };
 
 function findProject(slug) {
@@ -1979,7 +1985,9 @@ export function collectionProjects(name) {
 
 export function moreWorkProjects() {
   const curated = new Set(
-    Object.values(COLLECTIONS).flatMap((collection) => collection.slugs)
+    Object.values(COLLECTIONS)
+      .filter((collection) => !collection.unlisted)
+      .flatMap((collection) => collection.slugs)
   );
   return projects.filter((project) => !curated.has(project.slug));
 }

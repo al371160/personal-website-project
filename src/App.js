@@ -92,6 +92,11 @@ function AppContent() {
             path="/games"
             element={<Collection name="graphics" onReady={handleReady} onProgress={handleProgress} />}
           />
+          {/* unlisted: shared by link with a job application */}
+          <Route
+            path="/disney"
+            element={<Collection name="disney" onReady={handleReady} onProgress={handleProgress} />}
+          />
           <Route
             path="/playground"
             element={<Playground onReady={handleReady} onProgress={handleProgress} />}

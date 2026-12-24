@@ -15,7 +15,20 @@
       .app a { color: #3273dc; }
       .app .has-text-grey { color: hsl(0, 0%, 48%) !important; }
       html, body { overflow-x: hidden; }
+      /* The site shows a "Click to focus" pill as the cursor until the demo is in use.
+         Hidden here too, or the browser flashes this page's cursor over the pill. */
+      html[data-idle], html[data-idle] *, html[data-idle] *::before, html[data-idle] *::after { cursor: none !important; }
     </style>
+    <script>
+      if (window.parent !== window) {
+        document.documentElement.toggleAttribute('data-idle', true)
+        window.addEventListener('message', function (event) {
+          if (event.source === window.parent && event.data && event.data.type === 'embed-active') {
+            document.documentElement.toggleAttribute('data-idle', !event.data.active)
+          }
+        })
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
