@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { projects } from "../data/projects";
 import DetailContentBlock from "../components/DetailContentBlock";
+import SectionLinks from "../components/SectionLinks";
 import VideoPlayer from "../components/VideoPlayer";
 import { useEffect, useRef } from "react";
 import { waitForMedia } from "../utils/waitForMedia";
@@ -103,6 +104,7 @@ export default function Detail({ onReady, onProgress }) {
               ))}
             </div>
           )}
+          {project.sectionLinks && <SectionLinks content={content} />}
         </aside>
 
         <div className="detail-content">

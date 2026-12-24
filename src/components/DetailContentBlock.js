@@ -2,8 +2,10 @@ import { lazy, Suspense } from "react";
 import { optimizeImage } from "../utils/cloudinary";
 import CompareSlider from "./CompareSlider";
 import AnimatedFigure from "./AnimatedFigure";
+import ScrollReveal from "./ScrollReveal";
 import VideoPlayer from "./VideoPlayer";
 import YouTubePlaylist from "./YouTubePlaylist";
+import { sectionId } from "../utils/sectionId";
 
 // Content column is ~1000px wide; 2x covers retina. Multi-column galleries
 // collapse to one column on phones, so they still need ~1200px.
@@ -41,6 +43,7 @@ export default function DetailContentBlock({ block, index }) {
     return (
       <section
         key={index}
+        id={sectionId(block)}
         className={`detail-text-block${block.body ? "" : " detail-text-block--heading"}`}
       >
         {block.title && <h2 className="detail-text-title">{block.title}</h2>}
@@ -78,6 +81,19 @@ export default function DetailContentBlock({ block, index }) {
 
   if (block.type === "animation") {
     return <AnimatedFigure key={index} name={block.name} caption={block.caption} />;
+  }
+
+  if (block.type === "reveal") {
+    return (
+      <ScrollReveal
+        key={index}
+        before={block.before}
+        after={block.after}
+        beforeLine={block.beforeLine}
+        afterLine={block.afterLine}
+        caption={block.caption}
+      />
+    );
   }
 
   if (block.type === "compare") {

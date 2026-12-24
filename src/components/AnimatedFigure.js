@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { PENN_CLUBS_FIGURES } from "./figures/pennClubs";
 import { PACT_FIGURES } from "./figures/pact";
 import { AEGIS_FIGURES } from "./figures/aegis";
 
-const FIGURES = { ...PENN_CLUBS_FIGURES, ...PACT_FIGURES, ...AEGIS_FIGURES };
+const FIGURES = { ...PACT_FIGURES, ...AEGIS_FIGURES };
 
 // Content block `{ type: "animation", name, caption }`: a looping SVG figure.
 export default function AnimatedFigure({ name, caption }) {

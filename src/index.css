@@ -188,5 +188,9 @@ video {
 [data-theme="light"] .detail-intro,
 [data-theme="light"] .meta-box h3,
 [data-theme="light"] .meta-box p { color: #1a1a1a; }
+[data-theme="light"] .reveal-line { color: #1a1a1a; }
+[data-theme="light"] .section-links a { color: #555; }
+[data-theme="light"] .section-links a:hover,
+[data-theme="light"] .section-links a[aria-current="true"] { color: #1a1a1a; }
 [data-theme="light"] .detail-block figcaption,
 [data-theme="light"] .detail-gallery-item figcaption { color: #555; }

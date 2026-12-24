@@ -47,6 +47,12 @@ All project content lives in **`src/data/projects.js`** as a plain JS array. Eac
 
 The project intro (`meta.roleDescription`) is folded into the `Overview` text block as its first paragraph; without an Overview block it renders under the details grid (falling back to `description`). Most projects now write one combined paragraph directly in the Overview body and omit `roleDescription`.
 
+  - Reveal: `{type: "reveal", before: {src, alt}, after: {src, title, poster}, beforeLine, afterLine, caption?}` — pinned scroll from an old screenshot to a live embed (`ScrollReveal.js`)
+
+Live demos in reveal blocks are iframes (`EmbedFrame.js`). Until one is clicked, the cursor over it is a "Click to focus" pill; full screen and exit are at its bottom left. The Penn Clubs embed is built output in `public/embeds/penn-clubs`; its source and build steps are in `embeds/penn-clubs/README.md`.
+
+`sectionLinks: true` on a project lists its titled text blocks as links under the title (`SectionLinks.js`).
+
 All assets are hosted on Cloudinary (`dak0zi45d`). `src/utils/cloudinary.js` rewrites URLs at render time:
 - `optimizeImage` — `c_limit,w_…/f_auto/q_auto` on every image except hero images.
 - `optimizeVideo` — `c_limit,w_…/q_auto/vc_h264` MP4 (H.264 output also tone-maps HDR sources to SDR); home cards add `du_8` to preview only the first 8s.

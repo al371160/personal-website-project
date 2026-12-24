@@ -1410,6 +1410,31 @@
   gap: 56px;
 }
 
+.section-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.section-links a {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+}
+
+.section-links a:hover,
+.section-links a[aria-current="true"] {
+  color: #ffffff;
+}
+
+.detail-text-block[id] {
+  scroll-margin-top: 80px;
+}
+
 .detail-sidebar h1 {
   font-size: 40px;
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
@@ -1623,6 +1648,223 @@
   color: rgba(255, 255, 255, 0.65);
 }
 
+/* Live page in an iframe, see EmbedFrame.js */
+.embed-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.embed-frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  aspect-ratio: auto;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+.embed-frame .embed-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.embed-frame[data-ready="true"] .embed-poster {
+  opacity: 0;
+}
+
+.embed-tap,
+.embed-controls button {
+  border: 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.embed-tap {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+}
+
+.embed-tap span {
+  padding: 12px 18px;
+  background: rgba(14, 14, 14, 0.88);
+}
+
+.embed-tap .embed-pill {
+  display: none;
+}
+
+.embed-controls {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+  cursor: default;
+}
+
+.embed-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(14, 14, 14, 0.88);
+}
+
+.embed-controls button:hover {
+  background: #0e0e0e;
+}
+
+.embed-controls button:focus-visible {
+  outline: 2px solid #3273dc;
+  outline-offset: 2px;
+}
+
+.embed-controls .embed-done {
+  display: none;
+}
+
+.embed-frame[popover] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (hover: none) {
+  .embed-frame:not([data-active="true"]) .embed-tap {
+    display: flex;
+  }
+
+  .embed-frame[data-active="true"] .embed-done {
+    display: inline-flex;
+  }
+}
+
+/* with a mouse, the cursor becomes a pill until the page is clicked */
+@media (hover: hover) {
+  .embed-frame:not([data-active="true"]) {
+    cursor: none;
+  }
+
+  /* the page can't react to the mouse, or bring its own cursor back, before that */
+  .embed-frame:not([data-active="true"]) iframe {
+    pointer-events: none;
+  }
+
+  .embed-frame:not([data-active="true"]) .embed-tap {
+    display: block;
+    padding: 0;
+    cursor: none;
+    outline: none;
+  }
+
+  .embed-tap .embed-tap-label {
+    display: none;
+  }
+
+  .embed-tap .embed-pill {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    padding: 10px 16px;
+    border-radius: 999px;
+    white-space: nowrap;
+    visibility: hidden;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .embed-frame[data-hover="true"] .embed-pill,
+  .embed-tap:focus-visible .embed-pill {
+    visibility: visible;
+  }
+}
+
+/* Old screenshot to live redesign, pinned while it plays, see ScrollReveal.js */
+.reveal-track {
+  position: relative;
+  height: 520vh;
+}
+
+.reveal-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  padding-top: 60px;
+  display: flex;
+  align-items: center;
+  /* clip, not hidden, so the stage is never a scroll container */
+  overflow: clip;
+}
+
+.reveal-group {
+  width: 100%;
+}
+
+.reveal-lines {
+  display: grid;
+  margin-bottom: 16px;
+}
+
+.reveal-lines .reveal-line {
+  grid-area: 1 / 1;
+}
+
+.reveal-line {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.reveal-plate {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: calc(100svh - 200px);
+}
+
+.reveal-shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform, opacity, filter;
+}
+
+.reveal-still .reveal-plate {
+  margin: 12px 0 32px;
+  overflow: auto;
+}
+
 /* Prose on the dark field */
 .detail-text-block {
   max-width: 52em;
@@ -1799,6 +2041,10 @@
     position: static;
   }
 
+  .section-links {
+    display: none;
+  }
+
   .detail-content {
     gap: 40px;
   }
@@ -1816,6 +2062,14 @@
     width: 100%;
   }
 
+  .reveal-plate {
+    aspect-ratio: auto;
+    height: 66svh;
+  }
+
+  .reveal-line {
+    font-size: 20px;
+  }
 }
 
 @media (max-width: 480px) {

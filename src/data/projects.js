@@ -6,12 +6,13 @@ export const projects = [
     description: "Redesign Penn Clubs frontend to be scalable, usable and consistent",
     thumbnail: {
       type: "photo",
-      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1792899550/8f0ec0d1-d4a6-4c2c-b108-62de8d461385.png",
+      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1798090754/0bad92fe-8642-451c-9cb8-1f0210b5eccc.png",
     },
     hero: {
       type: "image",
-      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1793838287/a86357fe-8b83-4830-8158-c2e980b49aff.png",
+      src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1798090754/0bad92fe-8642-451c-9cb8-1f0210b5eccc.png",
     },
+    sectionLinks: true,
     meta: {
       role: "Designer",
       collaborators: "AJ Boyle, Gabe Weng, Shayaan Wadkar, PennClubs team",
@@ -27,27 +28,10 @@ export const projects = [
           "With the Penn Clubs team, I redesigned the club admin dashboard to be scalable, usable and consistent. I started from what officers told us, narrowed it down to three needs, and designed each solution around a real task an officer does every recruiting season.",
         ],
       },
-      { type: "text", title: "Research" },
       {
-        type: "callout",
-        columns: 2,
-        items: [
-          {
-            icon: "message-circle",
-            title: "What officers told us",
-            body: [
-              "We talked to a member of PEVC who had run their club's applications on Penn Clubs. Their pain points were specific: they were \"not able to batch select\" members, emails and applications were hard to tell apart, and they couldn't preview an email before it went out.",
-              "Being able to preview and edit the default congrats and rejection emails was, in their words, something that \"would be huge.\"",
-            ],
-          },
-          {
-            icon: "search",
-            title: "What we found ourselves",
-            body: [
-              "Auditing the dashboard, we found cluttered UI and deprecated buttons, layouts that didn't scale and left huge amounts of white space, and almost no navigation: a long top bar of tabs, with \"Applications\" and \"Recruitment\" duplicating each other.",
-            ],
-          },
-        ],
+        type: "text",
+        title: "Research",
+        body: "We surveyed a member of PEVC who had run their club's applications on Penn Clubs. We chose them because they had done the job we were redesigning for, and could tell us where the tool got in the way.",
       },
       {
         type: "text",
@@ -55,9 +39,19 @@ export const projects = [
         body: "Eleven tabs sat in one row that ran off the edge of the screen, while the actual content was squeezed into a narrow column in the middle of the page. Officers had to scroll sideways just to find a page, and two of those tabs did the same job.",
       },
       {
-        type: "animation",
-        name: "layout",
-        caption: "The tab row folds into a grouped sidebar, Recruitment and Applications merge into one section, rarely used pages collapse under \"More,\" and content expands to fill the screen",
+        type: "reveal",
+        beforeLine: "The old Edit Club page.",
+        afterLine: "The redesign.",
+        before: {
+          src: "/embeds/penn-clubs/edit-before.webp",
+          alt: "The old Edit Club page: a tab row cut off at the edge above a narrow column of fields",
+        },
+        after: {
+          src: "/embeds/penn-clubs/index.html",
+          title: "Edit Club page with the sidebar, live demo",
+          poster: "/embeds/penn-clubs/edit-poster.webp",
+        },
+        caption: "Use the sidebar to move between pages. Recruitment and Applications are now one section, and rarely used pages sit under \"More.\"",
       },
       {
         type: "callout",
@@ -66,24 +60,24 @@ export const projects = [
         body: "In lo-fi I tried collapsing extra tabs into a \"More\" menu, then moved to a sidebar inspired by dashboards like Vercel and GitHub. Navigation is grouped by task, so everything about recruiting lives in one place, and the content area is built from cards that reflow to the width of the screen instead of sitting in a fixed column.",
       },
       {
-        type: "image",
-        src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1792899611/1325485f-c17a-459b-ba85-99fe64ca9333.png",
-        caption: "Figma prototype for edit club page, the real frontend can scale to screen width",
-      },
-      {
-        type: "video",
-        src: "https://res.cloudinary.com/fet3ks1c/video/upload/v1793601468/Screen_Recording_2026-11-02_at_1.34.03_AM.mov",
-        caption: "Interactive tables with adjustable rows",
-      },
-      {
         type: "text",
         title: "Need 2: Lack of advanced messaging features",
-        body: "Messaging members meant ticking checkboxes one row at a time, with no way to filter by status first. Acceptance and rejection emails went out without a preview, so officers couldn't check what an applicant would actually read.",
+        body: "Messaging members meant ticking checkboxes one row at a time, with no way to filter by status first. Acceptance and rejection emails went out without a preview, so officers couldn't check what an applicant would actually read. Being able to preview and edit them, the officer we surveyed said, \"would be huge.\"",
       },
       {
-        type: "animation",
-        name: "messaging",
-        caption: "Filter by status, select every match at once, then write from a congrats or rejection template and preview it with a real member's details before sending",
+        type: "reveal",
+        beforeLine: "The old members page.",
+        afterLine: "The redesign.",
+        before: {
+          src: "/embeds/penn-clubs/members-before.webp",
+          alt: "The old membership tab: invites, an invite form and requests stacked above the member list",
+        },
+        after: {
+          src: "/embeds/penn-clubs/index.html?tab=member",
+          title: "Members page, live demo",
+          poster: "/embeds/penn-clubs/members-poster.webp",
+        },
+        caption: "Select a few members, filter by role, or open New Message. The people are placeholders.",
       },
       {
         type: "callout",
@@ -92,30 +86,30 @@ export const projects = [
         body: "Members can be filtered by status and other columns, and a single select-all picks up everyone who matches. The compose panel starts from editable congrats and rejection templates, fills in fields like first name and committee, and has a preview mode, so nothing goes out unseen.",
       },
       {
-        type: "image",
-        src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1792899529/47f37ae6-a533-4e19-936d-8da4753caed0.png",
-        caption: "Member filtering and message to members that uses multi-select, based on user feedback",
-      },
-      {
         type: "text",
         title: "Need 3: Confusing application creation process",
         body: "Creating an application meant working through one long page that mixed responses, status buttons, extensions, questions and emails, split across two tabs that looked like duplicates. Nothing told an officer where to start or when they were done.",
       },
       {
-        type: "animation",
-        name: "applications",
-        caption: "Application creation becomes four collapsible steps (details, questions, emails, publish) with a progress tracker",
+        type: "reveal",
+        beforeLine: "The old recruitment page.",
+        afterLine: "The redesign.",
+        before: {
+          src: "/embeds/penn-clubs/recruitment-before.webp",
+          alt: "The old recruitment tab: instructions, a table of applications and a long creation form on one page",
+        },
+        after: {
+          src: "/embeds/penn-clubs/index.html?tab=recruitment",
+          title: "Application question builder, live demo",
+          poster: "/embeds/penn-clubs/recruitment-poster.webp",
+        },
+        caption: "Add a question, split the form into sections, or send applicants to a section based on their answer.",
       },
       {
         type: "callout",
         icon: "list-checks",
-        title: "Solution: a stepped, collapsible flow",
-        body: "Creating an application is now a guided sequence. Each step is a collapsible panel that closes with a check once it's finished, so officers always know what's left, and the panels stack cleanly on a phone. Default acceptance and rejection emails are part of the flow rather than an afterthought.",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1793763752/9e7e1cbf-aa9e-4238-b19e-408b65387ab2.png",
-        caption: "Applications section, featuring collapsible panels for ease of use on mobile",
+        title: "Solution: one workspace for each application",
+        body: "Every application now has one place with three tabs: Questions, Responses and Settings. Officers build the form directly on the page, in a layout they already know from Google Forms, and can split it into sections that follow an applicant's answers. A new application starts a week before it opens, so there's time to write it.",
       },
       {
         type: "text",
@@ -124,8 +118,50 @@ export const projects = [
       },
       {
         type: "image",
-        src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1792899550/8f0ec0d1-d4a6-4c2c-b108-62de8d461385.png",
-        caption: "Events calendar & scheduling, enabling club admin to visually organize events without using a third-party app",
+        src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1798015027/ad674528-76d4-43ba-afcd-d646fc482a51.png",
+        caption: "The current events page: a list by date, with the editor open beside it so officers keep their place",
+      },
+      {
+        type: "text",
+        title: "Earlier Versions",
+        body: "The first designs in Figma, then the first working versions.",
+      },
+      {
+        type: "gallery",
+        columns: 3,
+        items: [
+          {
+            type: "image",
+            src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1792899611/1325485f-c17a-459b-ba85-99fe64ca9333.png",
+            caption: "Edit Club page mockup",
+          },
+          {
+            type: "image",
+            src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1792899529/47f37ae6-a533-4e19-936d-8da4753caed0.png",
+            caption: "Members mockup, with multi-select messaging",
+          },
+          {
+            type: "image",
+            src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1792899550/8f0ec0d1-d4a6-4c2c-b108-62de8d461385.png",
+            caption: "Events calendar mockup",
+          },
+        ],
+      },
+      {
+        type: "gallery",
+        columns: 2,
+        items: [
+          {
+            type: "image",
+            src: "https://res.cloudinary.com/fet3ks1c/image/upload/v1793763752/9e7e1cbf-aa9e-4238-b19e-408b65387ab2.png",
+            caption: "First working applications page, with collapsible panels",
+          },
+          {
+            type: "video",
+            src: "https://res.cloudinary.com/fet3ks1c/video/upload/v1793601468/Screen_Recording_2026-11-02_at_1.34.03_AM.mov",
+            caption: "First working members table, with adjustable rows",
+          },
+        ],
       },
       {
         type: "text",

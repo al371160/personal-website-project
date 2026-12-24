@@ -32,6 +32,12 @@ All project content lives in **`src/data/projects.js`** as a plain JS array. Eac
   - Text: `{type: "text", title?, body}` — sans-serif prose section (distinct from captions); `body` is a string or paragraph array
   - Gallery: `{type: "gallery", columns?: 1|2|3, items: [{type, src, caption?}]}` — grid of media with optional per-item captions
 
+  - Reveal: `{type: "reveal", before: {src, alt}, after: {src, title, poster}, beforeLine, afterLine, caption?}` — pinned scroll from an old screenshot to a live embed (`ScrollReveal.js`)
+
+Live demos in reveal blocks are iframes (`EmbedFrame.js`). Until one is clicked, the cursor over it is a "Click to focus" pill; full screen and exit are at its bottom left. The Penn Clubs embed is built output in `public/embeds/penn-clubs`; its source and build steps are in `embeds/penn-clubs/README.md`.
+
+`sectionLinks: true` on a project lists its titled text blocks as links under the title (`SectionLinks.js`).
+
 All assets are hosted on Cloudinary (`dak0zi45d`).
 
 ### Loading System
