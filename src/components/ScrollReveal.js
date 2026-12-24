@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import EmbedFrame from "./EmbedFrame";
 
 // Share of the scroll at which each step starts and ends.
@@ -41,7 +41,8 @@ export default function ScrollReveal({ before, after, beforeLine, afterLine, cap
     return () => query.removeEventListener("change", onChange);
   }, []);
 
-  useEffect(() => {
+  // a layout effect, so the observer is gone before the refs it reads are cleared
+  useLayoutEffect(() => {
     if (still) return undefined;
     let raf = 0;
     let last = 0;
