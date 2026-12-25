@@ -2264,15 +2264,18 @@
 /* ======================= */
 /* THEME: HELLO ROBO       */
 /* ======================= */
-/* /hellorobo only. Hello Robo's near-white, ink and orange, with the layout grid
+/* /hellorobo only. Hello Robo's ink, white and orange, with the layout grid
    drawn as hairlines: column edges run the page height, row edges run full width. */
 [data-theme="hellorobo"] {
-  --hr-bg: #f9f9f9;
-  --hr-ink: #111111;
+  color-scheme: dark;
+  --hr-bg: #111111;
+  --hr-ink: #ffffff;
   --hr-orange: #ff6b03;
-  --hr-line: rgba(0, 0, 0, 0.2);
+  --hr-line: rgba(255, 255, 255, 0.2);
   --hr-gap: 12px; /* matches .gallery's column-gap */
-  --hr-sans: "Host Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Alliance No.2 is Hello Robo's typeface. It is commercial, so it only shows where
+     installed; Host Grotesk is the free stand-in. */
+  --hr-sans: "Alliance No.2", "Alliance No. 2", "Host Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 [data-theme="hellorobo"] body,
@@ -2369,38 +2372,122 @@
 }
 
 [data-theme="hellorobo"] .home-intro {
-  padding: 0 0 44px;
+  padding: 0;
   border-top: 0;
 }
 
 [data-theme="hellorobo"] .intro-col--main {
-  row-gap: 12px;
+  row-gap: 0;
+  --intro-pad: clamp(88px, 10vw, 150px);
 }
 
 [data-theme="hellorobo"] .intro-copy {
-  grid-column: 1 / -1;
+  grid-area: 1 / 1 / 2 / -1;
   position: relative;
   max-width: none;
   /* Covers the center guidelines so they don't run through the text */
   margin: 0 1px;
-  padding: clamp(28px, 4vw, 56px) 14px clamp(40px, 6vw, 88px);
+  padding: var(--intro-pad) 14px;
   background: var(--hr-bg);
   font-family: var(--hr-sans);
-  font-size: clamp(36px, 5.6vw, 84px);
-  line-height: 1;
-  letter-spacing: -0.05em;
+  font-size: clamp(24px, 2.5vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
   color: var(--hr-orange);
+  text-align: center;
+}
+
+[data-theme="hellorobo"] .intro-line {
+  display: block;
+  white-space: nowrap;
 }
 
 [data-theme="hellorobo"] .intro-copy::after {
   top: auto;
   bottom: 0;
+  z-index: 0; /* above the greeting's own background */
   margin-left: -1px;
 }
 
-[data-theme="hellorobo"] .intro-links { padding: 0 14px; }
+[data-theme="hellorobo"] .intro-description {
+  margin: 0;
+  padding: var(--intro-pad) clamp(14px, 4vw, 60px);
+  font-family: var(--hr-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  grid-row: 2;
+  color: var(--hr-ink);
+  text-wrap: pretty;
+}
 
-[data-theme="hellorobo"] .archive-section { padding: 0 0 clamp(72px, 8vw, 110px); }
+/* The keyboard is centered in the box beside the description. The wrapper has no
+   height, so it never stretches the row. */
+[data-theme="hellorobo"] .intro-keyboard {
+  grid-area: 2 / 2;
+  align-self: center;
+  justify-self: center;
+  position: relative;
+  z-index: 1;
+  width: min(74%, 480px);
+  height: 0;
+}
+
+.keyboard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  transform: translateY(-50%);
+}
+
+/* Sized by KeyboardLinks.js, which lets it reach past the box */
+.keyboard-canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+.keyboard-key {
+  position: absolute;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The legend is painted on the key; this is for screen readers */
+.keyboard-label { opacity: 0; }
+
+.keyboard-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* No WebGL: plain keys */
+.keyboard--flat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.keyboard--flat .keyboard-canvas { display: none; }
+.keyboard--flat .keyboard-key {
+  position: static;
+  padding: 20px 14px;
+  background: var(--hr-orange);
+  color: #111111;
+}
+.keyboard--flat .keyboard-label { opacity: 1; }
+.keyboard--flat .keyboard-status { position: static; width: auto; height: auto; clip-path: none; }
+
+/* Above the keyboard's canvas, so falling paper slips under the page */
+[data-theme="hellorobo"] .archive-section {
+  position: relative;
+  z-index: 2;
+  padding: 0 0 clamp(72px, 8vw, 110px);
+}
 [data-theme="hellorobo"] .gallery + .gallery { margin-top: 0; }
 [data-theme="hellorobo"] .gallery-column { gap: 0; }
 
@@ -2414,6 +2501,7 @@
   object-fit: cover;
 }
 
+[data-theme="hellorobo"] .gallery-title { font-size: 20px; }
 [data-theme="hellorobo"] .gallery-meta { padding: 12px 14px 44px; }
 
 @media (max-width: 560px) {
@@ -2434,6 +2522,29 @@
   }
 }
 
-@media (min-width: 701px) {
-  [data-theme="hellorobo"] .intro-copy { text-wrap: balance; }
+@media (max-width: 700px) {
+  /* One column: greeting, description, then the keyboard under them.
+     Backgrounds cover the center guidelines. */
+  [data-theme="hellorobo"] .intro-col--main { --intro-pad: 72px; }
+  [data-theme="hellorobo"] .intro-copy { font-size: clamp(15px, 5vw, 26px); }
+  [data-theme="hellorobo"] .intro-description,
+  [data-theme="hellorobo"] .intro-keyboard {
+    grid-column: 1 / -1;
+    margin: 0 1px;
+    background: var(--hr-bg);
+  }
+  [data-theme="hellorobo"] .intro-description { padding-bottom: 8px; }
+  [data-theme="hellorobo"] .intro-keyboard {
+    grid-row: 3;
+    justify-self: stretch;
+    width: auto;
+    height: auto;
+    padding-bottom: 32px;
+  }
+  .keyboard {
+    position: relative;
+    width: min(88%, 340px);
+    margin: 0 auto;
+    transform: none;
+  }
 }

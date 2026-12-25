@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import ProjectGallery from "../components/ProjectGallery";
+import KeyboardLinks from "../components/KeyboardLinks";
 import { COLLECTIONS, collectionProjects } from "../data/projects";
 import { waitForMedia } from "../utils/waitForMedia";
 
@@ -44,7 +45,17 @@ export default function Collection({ name, onReady, onProgress }) {
       {(collection.intro || links.length > 0) && (
         <section className="home-intro">
           <div className="intro-col intro-col--main">
-            {collection.intro && <p className="intro-copy">{collection.intro}</p>}
+            {collection.intro && (
+              <p className="intro-copy">
+                {[collection.intro].flat().map((line) => (
+                  <span className="intro-line" key={line}>{line} </span>
+                ))}
+              </p>
+            )}
+            {collection.keyboard && (
+              <div className="intro-keyboard"><KeyboardLinks links={collection.keyboard} /></div>
+            )}
+            {collection.description && <p className="intro-description">{collection.description}</p>}
 
             {links.length > 0 && (
               <div className="intro-links">

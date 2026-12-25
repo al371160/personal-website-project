@@ -1975,10 +1975,12 @@ export const COLLECTIONS = {
     unlisted: true,
     lead: true,
     theme: "hellorobo", // styled by [data-theme="hellorobo"] in App.css
-    intro: "Holiday greetings Hello Robo team, thank you for viewing my portfolio!",
-    links: [
-      { label: "LinkedIn", href: "https://www.linkedin.com/in/alexander-liu-282739206/" },
-      { label: "Email", href: "mailto:aliu10@seas.upenn.edu" },
+    intro: ["Holiday greetings Hello Robo team,", "thank you for viewing my portfolio!"], // one entry per line
+    description:
+      "Work I picked for the Design intern role, showcasing handling of complete UX process in a large-team project, hardware and software product design skill, and proficiency with Blender, Claude and graphics pipelines.",
+    keyboard: [ // links as the keys of a 3D keyboard (KeyboardLinks.js)
+      { label: "LinkedIn", key: "linkedin", href: "https://www.linkedin.com/in/alexander-liu-282739206/", smile: true },
+      { label: "Email", key: "email", href: "mailto:alexanderliu20070117@gmail.com", copy: "alexanderliu20070117@gmail.com" },
     ],
     slugs: ["penn-labs", "hackprinceton-2026", "omni", "minecraft", "orble-tea", "penn-electric-racing"],
   },
