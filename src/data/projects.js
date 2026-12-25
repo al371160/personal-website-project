@@ -1974,28 +1974,13 @@ export const COLLECTIONS = {
   hellorobo: {
     unlisted: true,
     lead: true,
-    intro:
-      "Work I picked for Hello Robo's Design Intern role: interfaces for complex systems, designed and prototyped in code, plus the brand, 3D, and hardware work around them.",
+    theme: "hellorobo", // styled by [data-theme="hellorobo"] in App.css
+    intro: "Holiday greetings Hello Robo team, thank you for viewing my portfolio!",
     links: [
-      { label: "Résumé", href: "https://drive.google.com/file/d/1ymN-Ky85-mRS6CXPyQgMFEpfVzVcquae/view?usp=drive_link" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/alexander-liu-282739206/" },
       { label: "Email", href: "mailto:aliu10@seas.upenn.edu" },
     ],
     slugs: ["penn-labs", "hackprinceton-2026", "omni", "minecraft", "orble-tea", "penn-electric-racing"],
-    notes: {
-      "penn-labs":
-        "A redesign of the Penn Clubs admin dashboard, from eleven crowded tabs to a sidebar grouped by task. Try the live demo inside.",
-      "hackprinceton-2026":
-        "A hackathon game that brings drawings to life with AI. I designed the UI, the procedural animation, and the haptics headset concept.",
-      omni:
-        "An AI assistant for making tools in AR by voice and touch. I led the UI, from layout and motion to the iOS build.",
-      minecraft:
-        "A Dune-inspired voxel world built from scratch in C++ with two teammates. I made the planet system, sandworms, and ships.",
-      "orble-tea":
-        "Brand identity, 3D product renders, and the marketing site for an automated boba machine.",
-      "penn-electric-racing":
-        "Livery and 3D renders for an electric race car, and the pipeline that takes its SolidWorks CAD to finished visuals.",
-    },
   },
 };
 

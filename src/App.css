@@ -2260,3 +2260,180 @@
     animation-play-state: paused !important;
   }
 }
+
+/* ======================= */
+/* THEME: HELLO ROBO       */
+/* ======================= */
+/* /hellorobo only. Hello Robo's near-white, ink and orange, with the layout grid
+   drawn as hairlines: column edges run the page height, row edges run full width. */
+[data-theme="hellorobo"] {
+  --hr-bg: #f9f9f9;
+  --hr-ink: #111111;
+  --hr-orange: #ff6b03;
+  --hr-line: rgba(0, 0, 0, 0.2);
+  --hr-gap: 12px; /* matches .gallery's column-gap */
+  --hr-sans: "Host Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+[data-theme="hellorobo"] body,
+[data-theme="hellorobo"] .loader {
+  background: var(--hr-bg);
+  color: var(--hr-ink);
+}
+
+[data-theme="hellorobo"] .loader-percent {
+  font-family: var(--hr-sans);
+  color: var(--hr-ink);
+}
+
+[data-theme="hellorobo"] .loader-bar-track::before { background: var(--hr-line); }
+[data-theme="hellorobo"] .loader-bar-fill { background: var(--hr-orange); }
+
+[data-theme="hellorobo"] .topbar {
+  background: var(--hr-bg);
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--hr-line);
+}
+
+[data-theme="hellorobo"] .topbar-logo,
+[data-theme="hellorobo"] .topbar-link,
+[data-theme="hellorobo"] .topbar-menu-btn,
+[data-theme="hellorobo"] .intro-list a,
+[data-theme="hellorobo"] .gallery-title {
+  font-family: var(--hr-sans);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--hr-ink);
+}
+
+[data-theme="hellorobo"] .topbar-menu-btn {
+  border-color: var(--hr-line);
+  border-radius: 0;
+}
+
+[data-theme="hellorobo"] .topbar-logo:hover,
+[data-theme="hellorobo"] .topbar-link:hover,
+[data-theme="hellorobo"] .intro-list a:hover,
+[data-theme="hellorobo"] .gallery-card:hover .gallery-title {
+  color: var(--hr-orange);
+  text-decoration: none;
+}
+
+[data-theme="hellorobo"] a:focus-visible,
+[data-theme="hellorobo"] button:focus-visible {
+  outline: 2px solid var(--hr-orange);
+  outline-offset: 2px;
+}
+
+/* Column guidelines, both sides of the gutter. Isolated so they sit behind the images. */
+[data-theme="hellorobo"] .page {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100vh - 60px);
+}
+
+[data-theme="hellorobo"] .page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --rule: linear-gradient(var(--hr-line), var(--hr-line));
+  background:
+    var(--rule) 0 0 / 1px 100% no-repeat,
+    var(--rule) calc(50% - var(--hr-gap) / 2) 0 / 1px 100% no-repeat,
+    var(--rule) calc(50% + var(--hr-gap) / 2) 0 / 1px 100% no-repeat,
+    var(--rule) 100% 0 / 1px 100% no-repeat;
+}
+
+/* Row guidelines: under the greeting, and at the top and bottom of every image.
+   Exactly one viewport wide; any overhang would widen the page on phones. */
+[data-theme="hellorobo"] .gallery-card,
+[data-theme="hellorobo"] .gallery-meta {
+  position: relative;
+}
+
+[data-theme="hellorobo"] .intro-copy::after,
+[data-theme="hellorobo"] .gallery-column:first-child .gallery-card::before,
+[data-theme="hellorobo"] .gallery-column:first-child .gallery-meta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: min(calc(-1 * var(--page-gutter)), calc(var(--page-max) * 0.5 - 50vw));
+  width: 100vw;
+  height: 1px;
+  z-index: -1;
+  background: var(--hr-line);
+  pointer-events: none;
+}
+
+[data-theme="hellorobo"] .home-intro {
+  padding: 0 0 44px;
+  border-top: 0;
+}
+
+[data-theme="hellorobo"] .intro-col--main {
+  row-gap: 12px;
+}
+
+[data-theme="hellorobo"] .intro-copy {
+  grid-column: 1 / -1;
+  position: relative;
+  max-width: none;
+  /* Covers the center guidelines so they don't run through the text */
+  margin: 0 1px;
+  padding: clamp(28px, 4vw, 56px) 14px clamp(40px, 6vw, 88px);
+  background: var(--hr-bg);
+  font-family: var(--hr-sans);
+  font-size: clamp(36px, 5.6vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--hr-orange);
+}
+
+[data-theme="hellorobo"] .intro-copy::after {
+  top: auto;
+  bottom: 0;
+  margin-left: -1px;
+}
+
+[data-theme="hellorobo"] .intro-links { padding: 0 14px; }
+
+[data-theme="hellorobo"] .archive-section { padding: 0 0 clamp(72px, 8vw, 110px); }
+[data-theme="hellorobo"] .gallery + .gallery { margin-top: 0; }
+[data-theme="hellorobo"] .gallery-column { gap: 0; }
+
+/* One shape for the grid cards, so rows line up across columns */
+[data-theme="hellorobo"] .gallery + .gallery .gallery-media { aspect-ratio: 3 / 2; }
+[data-theme="hellorobo"] .gallery + .gallery .gallery-media > *,
+[data-theme="hellorobo"] .gallery + .gallery .gallery-media img,
+[data-theme="hellorobo"] .gallery + .gallery .gallery-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-theme="hellorobo"] .gallery-meta { padding: 12px 14px 44px; }
+
+@media (max-width: 560px) {
+  /* One column, so only the outer edges */
+  [data-theme="hellorobo"] .page::before {
+    background:
+      var(--rule) 0 0 / 1px 100% no-repeat,
+      var(--rule) 100% 0 / 1px 100% no-repeat;
+  }
+}
+
+@media (max-width: 700px) {
+  [data-theme="hellorobo"] .topbar-nav {
+    background: var(--hr-bg);
+    border-color: var(--hr-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+@media (min-width: 701px) {
+  [data-theme="hellorobo"] .intro-copy { text-wrap: balance; }
+}

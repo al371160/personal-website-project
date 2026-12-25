@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import ProjectGallery from "../components/ProjectGallery";
 import { COLLECTIONS, collectionProjects } from "../data/projects";
 import { waitForMedia } from "../utils/waitForMedia";
@@ -7,6 +7,14 @@ export default function Collection({ name, onReady, onProgress }) {
   const pageRef = useRef(null);
   const collection = COLLECTIONS[name];
   const projects = collectionProjects(name);
+  const theme = collection?.theme;
+
+  // Set on <html> so the header, loader and page background are themed too.
+  useLayoutEffect(() => {
+    if (!theme) return undefined;
+    document.documentElement.dataset.theme = theme;
+    return () => { delete document.documentElement.dataset.theme; };
+  }, [theme]);
 
   useEffect(() => {
     let cancelled = false;
