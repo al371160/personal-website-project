@@ -17,7 +17,7 @@ This is a **Create React App** personal portfolio site (React 19, react-router-d
 
 ### Routing
 
-- `/` → `src/pages/Home.js` — bio/links section + project gallery grid
+- `/` → `src/pages/Tree.js` — the home page: `src/components/SentenceTree.js` (a toggle turns it between growing right and growing down; phones start growing down), a sentence about Alex written along the branches of a spring-simulated tree (`treePhysics.js`); the branches are in `src/data/sentence.js`. The old pool home page is still in `src/pages/Home.js`, unrouted
 - `/work/:slug` → `src/pages/Detail.js` — individual project detail page
 
 - `/disney`, `/hellorobo` → `src/pages/Collection.js` — unlisted galleries, each curated for a job application (`COLLECTIONS.disney`, `COLLECTIONS.hellorobo` in `projects.js`; `notes` adds a line under each card; `theme` sets `data-theme` on `<html>` while the page is open, styled at the end of `App.css`; `keyboard` turns its links into the keys of a 3D keyboard, `KeyboardLinks.js`; there, `copy` on a link copies that text and ejects a "copied!" sheet of paper, and `smile` makes the eyes smile on hover)

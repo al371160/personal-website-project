@@ -6,6 +6,7 @@ import Detail from "./pages/Detail";
 import Hobbies from "./pages/Hobbies";
 import Playground from "./pages/Playground";
 import Collection from "./pages/Collection";
+import Tree from "./pages/Tree";
 import "./App.css";
 
 function PageLoader({ isLoading, progress }) {
@@ -62,8 +63,8 @@ function AppContent() {
 
       <div className={`app ${ready ? "app-ready" : "app-loading"}`}>
         <Routes>
-          {/* the home page is off the site for now; the pool version is still in pages/Home.js */}
-          <Route path="/" element={<Navigate to="/case-studies" replace />} />
+          {/* the old pool home page is still in pages/Home.js, unrouted */}
+          <Route path="/" element={<Tree onReady={handleReady} onProgress={handleProgress} />} />
           {/* old slug, kept so existing links still land on Pact */}
           <Route path="/work/reimagining-reconnection" element={<Navigate to="/work/pact" replace />} />
           <Route

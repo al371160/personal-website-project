@@ -2548,3 +2548,241 @@
     transform: none;
   }
 }
+
+/* ======================= */
+/* SENTENCE TREE (HOME) */
+/* ======================= */
+.page-tree { margin: 0 calc(var(--page-gutter) * -1); }
+
+.tree {
+  position: relative;
+  height: calc(100vh - 60px);
+  height: calc(100svh - 60px);
+  min-height: 480px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.tree-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* zero-size anchor: the simulation moves it, the dot and label hang off it */
+.tree-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  --dot: 13px;
+}
+
+.tree-node:active { cursor: grabbing; }
+
+.tree-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: #ffffff;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  transition: width 0.35s ease, height 0.35s ease, filter 0.35s ease;
+}
+
+.tree-dot img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+.tree-node--picture { --dot: 104px; }
+.tree-node--picture[data-state="tip"] { --dot: 120px; }
+.tree-node--picture[data-state="picked"] { --dot: 72px; }
+.tree-node--picture[data-state="passed"] { --dot: 44px; }
+
+.tree-node[data-state="tip"]:not(.tree-node--picture) { --dot: 17px; }
+.tree-node[data-state="picked"]:not(.tree-node--picture) { --dot: 11px; }
+.tree-node[data-state="passed"] .tree-dot { filter: brightness(0.42); }
+.tree-node[data-state="open"]:hover:not(.tree-node--picture) { --dot: 20px; }
+.tree-node[data-state="open"]:hover.tree-node--picture { --dot: 116px; }
+
+/* the way out: a circled x */
+.tree-node.tree-node--exit { --dot: 19px; }
+.tree-node.tree-node--exit[data-state="open"]:hover { --dot: 22px; }
+
+.tree-node--exit .tree-dot {
+  box-sizing: border-box;
+  border: 1.25px solid #ffffff;
+  background: #0e0e0e;
+  transition: width 0.35s ease, height 0.35s ease, background 0.2s ease;
+}
+
+.tree-node--exit svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.tree-node--exit:hover .tree-dot { background: #ffffff; }
+.tree-node--exit:hover svg { stroke: #0e0e0e; }
+
+/* a comfortable target around small dots */
+.tree-node::before {
+  content: "";
+  position: absolute;
+  inset: calc(-24px * var(--keep, 1));
+}
+
+.tree-label {
+  position: absolute;
+  left: calc(var(--dot) / 2 + 11px);
+  top: 0;
+  width: max-content;
+  max-width: 210px;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: left;
+  text-wrap: balance;
+  transform: translateY(-50%);
+  filter: opacity(var(--words, 1)); /* hidden while the tree turns */
+  transition: opacity 0.35s ease;
+  user-select: none;
+}
+
+.tree-node[data-state="open"],
+.tree-node[data-state="note"] { animation: tree-bud 0.45s ease both; }
+@keyframes tree-bud { from { opacity: 0; } }
+
+.tree-node[data-state="passed"] .tree-label { opacity: 0.42; font-size: 15px; }
+.tree-node[data-state="passed"]:hover .tree-label { opacity: 1; }
+.tree-node[data-state="passed"]:hover .tree-dot { filter: none; }
+
+/* its words are written along the branch now */
+.tree-node[data-state="picked"] .tree-label,
+.tree-node[data-state="tip"] .tree-label { opacity: 0; transition: none; pointer-events: none; }
+
+.tree-node:focus-visible { outline: none; }
+.tree-node:focus-visible .tree-dot { outline: 2px solid #ffffff; outline-offset: 4px; }
+
+/* growing down: labels hang under their nodes */
+.tree--down .tree-label {
+  left: 0;
+  top: calc(var(--dot) / 2 + 9px);
+  max-width: var(--label, 150px);
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: #0e0e0e; /* branches pass behind the words, not through them */
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.tree--down .tree-node[data-root] .tree-label {
+  top: auto;
+  bottom: calc(var(--dot) / 2 + 9px);
+  max-width: none;
+  font-size: 32px;
+  opacity: 1;
+}
+
+/* finished, or stepped back with the x: only the path that was taken stays */
+.tree--done .tree-node[data-state="passed"],
+.tree--viewing .tree-node[data-state="passed"],
+.tree--viewing .tree-node[data-state="open"]:not(.tree-node--exit) { opacity: 0; visibility: hidden; animation: none; }
+
+/* the hidden thank-you glows a little, so it reads as something new */
+.tree-node--thanks[data-state="open"] .tree-dot {
+  background: #ffd98a;
+  box-shadow: 0 0 18px 3px rgba(255, 201, 100, 0.55);
+}
+
+/* a ring says the sentence can be picked up again from here */
+.tree-node[data-restart]:not(.tree-node--picture) { --scale: var(--keep, 1); }
+
+.tree-node[data-restart]:not(:focus-visible) .tree-dot {
+  outline: 1.5px solid rgba(255, 255, 255, 0.38);
+  outline-offset: 4px;
+  transition: width 0.25s ease, height 0.25s ease, outline-color 0.2s ease, outline-offset 0.25s ease;
+}
+
+.tree-node[data-restart]:hover:not(:focus-visible) .tree-dot {
+  outline-color: #ffffff;
+  outline-offset: 6px;
+}
+
+.tree-node[data-restart]:hover:not(.tree-node--picture) { --dot: 17px; }
+.tree-node--picture[data-restart]:hover { --dot: 84px; }
+
+/* which way the tree grows */
+.tree-turn {
+  position: absolute;
+  right: var(--page-gutter);
+  bottom: 24px;
+  display: flex;
+  gap: 2px;
+  cursor: default;
+}
+
+.tree-turn button {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #ffffff;
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.tree-turn button:hover { opacity: 0.8; }
+.tree-turn button[aria-pressed="true"] { opacity: 1; }
+.tree-turn button:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; opacity: 1; }
+.tree-turn svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.tree-turn circle { fill: currentColor; stroke: none; }
+
+/* drawn on the canvas; this is for screen readers */
+.tree-sentence {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .tree-node--picture[data-restart]:hover { --dot: 52px; }
+  .tree-label { max-width: 128px; font-size: 17px; }
+  .tree--down .tree-label { max-width: var(--label, 76px); font-size: 16px; }
+  .tree--down .tree-node[data-root] .tree-label { font-size: 25px; }
+  .tree-node[data-state="passed"] .tree-label { font-size: 13px; }
+  .tree-node--picture { --dot: 76px; }
+  .tree-node--picture[data-state="tip"] { --dot: 76px; }
+  .tree-node--picture[data-state="picked"] { --dot: 44px; }
+  .tree-node--picture[data-state="passed"] { --dot: 36px; }
+  .tree-node[data-state="open"]:hover.tree-node--picture { --dot: 82px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-node[data-state="open"],
+  .tree-node[data-state="note"] { animation: none; }
+  .tree-dot, .tree-label { transition: none; }
+}
