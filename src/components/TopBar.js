@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 const NAV_LINKS = [
-  { label: "Home", to: "/" },
   { label: "Case Studies", to: "/case-studies" },
   { label: "Explorations", to: "/explorations" },
   { label: "Graphics", to: "/graphics" },
@@ -38,8 +37,7 @@ export default function TopBar() {
     };
   }, [menuOpen]);
 
-  const isActive = (to) =>
-    to === "/" ? pathname === "/" : pathname.startsWith(to);
+  const isActive = (to) => pathname.startsWith(to);
 
   return (
     <header className="topbar">

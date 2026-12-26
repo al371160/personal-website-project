@@ -17,7 +17,7 @@ import * as P from "./props";
 
 /* ───────────────────────── Content ───────────────────────── */
 
-const RESUME_URL = "https://drive.google.com/file/d/1ymN-Ky85-mRS6CXPyQgMFEpfVzVcquae/view?usp=drive_link";
+const RESUME_URL = "https://drive.google.com/file/d/1v3nWHiU0BMXfvxDUW3JEkwUM9SA2RLsz/view?usp=sharing";
 
 // Everything floating in the pool. `href` makes it a link; `duck` opens the message card.
 // Sizes are the --pond-size-<id> variables in index.css.

@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { useCallback, useEffect, useState } from "react";
 
 import TopBar from "./components/TopBar";
-import Home from "./pages/Home";
 import Detail from "./pages/Detail";
 import Hobbies from "./pages/Hobbies";
 import Playground from "./pages/Playground";
@@ -63,10 +62,8 @@ function AppContent() {
 
       <div className={`app ${ready ? "app-ready" : "app-loading"}`}>
         <Routes>
-          <Route
-            path="/"
-            element={<Home onReady={handleReady} onProgress={handleProgress} />}
-          />
+          {/* the home page is off the site for now; the pool version is still in pages/Home.js */}
+          <Route path="/" element={<Navigate to="/case-studies" replace />} />
           {/* old slug, kept so existing links still land on Pact */}
           <Route path="/work/reimagining-reconnection" element={<Navigate to="/work/pact" replace />} />
           <Route

@@ -1950,7 +1950,7 @@ export const COLLECTIONS = {
     intro:
       "Work I picked for Disney's UX Design Intern role: products shaped by the people who use them, prototyped in code, and built across web, mobile, AR, and games.",
     links: [
-      { label: "Résumé", href: "https://drive.google.com/file/d/1ymN-Ky85-mRS6CXPyQgMFEpfVzVcquae/view?usp=drive_link" },
+      { label: "Résumé", href: "https://drive.google.com/file/d/1v3nWHiU0BMXfvxDUW3JEkwUM9SA2RLsz/view?usp=sharing" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/alexander-liu-282739206/" },
       { label: "Email", href: "mailto:aliu10@seas.upenn.edu" },
     ],
