@@ -4,6 +4,7 @@ import { BRANCHES, ROOT, THANKS_AFTER } from "../data/sentence";
 import { projects } from "../data/projects";
 import { optimizeImage, videoPoster } from "../utils/cloudinary";
 import { createTree, thickness } from "./treePhysics";
+import WaterIcon from "./WaterIcon";
 
 const GROUND = "ground"; // where the first branch, "Alex is", grows from
 const explored = new Set(); // projects picked this visit; kept while moving between pages
@@ -18,6 +19,8 @@ const kept = {
   view: { x: 0, y: 0, z: 1, panX: 0, panY: 0, info: new Map(), hover: null, placed: false },
 };
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const hasPicture = (id) => Boolean(BRANCHES[id].slug || BRANCHES[id].icon);
 
 function picture(slug) {
   const media = projects.find((p) => p.slug === slug)?.thumbnail;
@@ -98,7 +101,7 @@ function measures({ w, h }, down) {
 
 const radius = (node, m) => {
   if (!node || node.id === undefined) return 4;
-  if (BRANCHES[node.id].slug) return m.dots[node.state === "tip" ? "tip" : "picked"] / 2;
+  if (hasPicture(node.id)) return m.dots[node.state === "tip" ? "tip" : "picked"] / 2;
   return 8;
 };
 
@@ -133,7 +136,8 @@ function wrapped(text, ctx, max) {
 
 // How the choices spread when the tree grows down. Too many for the width: two rows.
 function spreadOf(of, isPicture, m, w) {
-  const gap = Math.min(m.phone ? 128 : 205, (w - (m.phone ? 104 : 200)) / Math.max(1, of - 1));
+  const sides = !m.phone ? 200 : of === 4 ? 150 : 104; // four on a phone: room for the long word on the left
+  const gap = Math.min(m.phone ? 128 : 205, (w - sides) / Math.max(1, of - 1));
   const rows = gap < (m.phone ? 84 : 120) ? 2 : 1;
   return { gap, rows, label: Math.min(190, gap * rows - 12) };
 }
@@ -148,7 +152,7 @@ function restDown(node, length, m, w) {
     const step = Math.abs(node.from) - 1;
     return [Math.sign(node.from) * ((m.phone ? 82 : 135) + step * (m.phone ? 84 : 128)), 38 - step * 12];
   }
-  const { gap, rows } = spreadOf(node.of, Boolean(BRANCHES[node.id].slug), m, w);
+  const { gap, rows } = spreadOf(node.of, hasPicture(node.id), m, w);
   const row = rows === 2 && node.at % 2 ? 0.95 : 0;
   return [(side * gap * (node.of - 1)) / 2, m.drop * (1.12 - 0.26 * side * side + row)];
 }
@@ -163,7 +167,7 @@ function restOf(node, length, m, h) {
   }
   if (node.id === "exit") return [24, -node.joint - (m.phone ? 56 : 66)]; // a short twig upwards
   if (node.id === "copied") return [m.reach * 0.7, 0];
-  const isPicture = Boolean(BRANCHES[node.id].slug);
+  const isPicture = hasPicture(node.id);
   if (node.state === "passed") {
     // out of the way of the words, above or below, in the order they were in
     const step = Math.abs(node.from) - 1, gap = isPicture ? 54 : 38;
@@ -225,7 +229,7 @@ export default function SentenceTree() {
       if (down) {
         // start below any label hanging off the same joint
         const beside = nodes.filter((o) => o.parent === n.parent && o.state === "passed");
-        const clear = !beside.length ? 0 : beside.some((o) => BRANCHES[o.id].slug) ? 118 : 96;
+        const clear = !beside.length ? 0 : beside.some((o) => hasPicture(o.id)) ? 118 : 96;
         const pad = Math.max(radius(byKey.get(n.parent), m) + m.line, clear);
         let ink = 0;
         const rows = wrapped(n.text, ctx, m.wrap).map((line, i) => {
@@ -331,6 +335,7 @@ export default function SentenceTree() {
     }
 
     function frame(now) {
+      if (!rootRef.current) return; // leaving the page: React lets go of it just before stopping this loop
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -538,7 +543,7 @@ export default function SentenceTree() {
         {sentence(path)}{done && copied && BRANCHES[path[path.length - 1]].copies ? " Email copied." : ""}
       </p>
       {nodes.map((node) => {
-        const { say, label, name, slug, href, copies } = BRANCHES[node.id];
+        const { say, label, name, slug, icon, href, copies } = BRANCHES[node.id];
         const note = node.id === "copied" && (copied === null ? "" : copied ? label : BRANCHES[path[path.length - 1]].copies);
         const src = slug && picture(slug);
         const Tag = href ? "a" : "button";
@@ -546,11 +551,11 @@ export default function SentenceTree() {
           <Tag
             key={node.key}
             ref={(el) => { if (el) elements.current.set(node.key, el); else elements.current.delete(node.key); }}
-            className={`tree-node${src ? " tree-node--picture" : ""}${node.id === "exit" ? " tree-node--exit" : ""}${node.id === "thanks" ? " tree-node--thanks" : ""}`}
+            className={`tree-node${src || icon ? " tree-node--picture" : ""}${node.id === "exit" ? " tree-node--exit" : ""}${node.id === "thanks" ? " tree-node--thanks" : ""}`}
             data-state={node.state}
             data-root={node.key === ROOT || undefined}
             data-restart={((viewing || done) && node.text && !href && !(copies && node.state === "tip")) || undefined}
-            style={down && node.state === "open" && size.w ? { "--label": `${spreadOf(node.of, Boolean(src), measures(size, down), size.w).label}px` } : undefined}
+            style={down && node.state === "open" && size.w ? { "--label": `${spreadOf(node.of, hasPicture(node.id), measures(size, down), size.w).label}px` } : undefined}
             aria-label={node.id === "exit" ? (viewing ? "Keep going" : label) : copies && node.text ? "Copy the email address again" : node.text && !href ? `Go back to “${node.text}”` : undefined}
             tabIndex={node.state === "tip" && !href && !copies ? -1 : undefined}
             draggable={false}
@@ -564,6 +569,7 @@ export default function SentenceTree() {
           >
             <span className="tree-dot">
               {src && <img src={src} alt="" draggable={false} />}
+              {icon === "water" && <WaterIcon />}
               {node.id === "exit" && <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10.5 10.5l9 9m0-9l-9 9" /></svg>}
             </span>
             {node.id !== "exit" && <span className="tree-label">{node.id === "copied" ? note : slug ? name : label || say}</span>}

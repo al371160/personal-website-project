@@ -7,6 +7,7 @@ import Hobbies from "./pages/Hobbies";
 import Playground from "./pages/Playground";
 import Collection from "./pages/Collection";
 import Tree from "./pages/Tree";
+import Water from "./pages/Water";
 import "./App.css";
 
 function PageLoader({ isLoading, progress }) {
@@ -65,6 +66,7 @@ function AppContent() {
         <Routes>
           {/* the old pool home page is still in pages/Home.js, unrouted */}
           <Route path="/" element={<Tree onReady={handleReady} onProgress={handleProgress} />} />
+          <Route path="/water" element={<Water onReady={handleReady} onProgress={handleProgress} />} />
           {/* old slug, kept so existing links still land on Pact */}
           <Route path="/work/reimagining-reconnection" element={<Navigate to="/work/pact" replace />} />
           <Route

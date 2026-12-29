@@ -2711,6 +2711,10 @@
   box-shadow: 0 0 18px 3px rgba(255, 201, 100, 0.55);
 }
 
+/* the way to the water (WaterIcon.js) */
+.water-icon { display: block; width: 100%; height: 100%; background: linear-gradient(#1f6f8b, #0b3346); }
+.water-icon canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+
 /* a ring says the sentence can be picked up again from here */
 .tree-node[data-restart]:not(.tree-node--picture) { --scale: var(--keep, 1); }
 
@@ -2786,3 +2790,53 @@
   .tree-node[data-state="note"] { animation: none; }
   .tree-dot, .tree-label { transition: none; }
 }
+
+/* ======================= */
+/* WATER                   */
+/* ======================= */
+.page-water {
+  width: calc(100% + (var(--page-gutter) * 2));
+  margin: -60px calc(var(--page-gutter) * -1) 0; /* up behind the top bar */
+}
+/* no bar here: the water just darkens gradually towards the top, under the links */
+:root:has(.page-water) .topbar { background: none; backdrop-filter: none; pointer-events: none; }
+:root:has(.page-water) .topbar-inner { pointer-events: auto; }
+:root:has(.page-water) .topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 170px;
+  background: linear-gradient(rgba(5, 9, 10, 0.86), rgba(5, 9, 10, 0.7) 22%, rgba(5, 9, 10, 0.42) 48%, rgba(5, 9, 10, 0.16) 74%, rgba(5, 9, 10, 0));
+  pointer-events: none;
+}
+:root:has(.page-water) .topbar-link,
+:root:has(.page-water) .topbar-logo { color: #ffffff; }
+.water {
+  position: relative;
+  height: 100svh;
+  min-height: 420px;
+  overflow: hidden;
+  background: #05090a;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.water-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+/* for screen readers */
+.water-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the way out: a circled x, like the one on the tree */
+.water-exit {
+  position: absolute;
+  left: calc(var(--page-gutter) - 8px); /* the circle lines up with the page, the target is larger */
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.water-exit svg { display: block; width: 28px; height: 28px; overflow: visible; fill: none; stroke: #ffffff; stroke-width: 1.8; stroke-linecap: round; }
+.water-exit circle { fill: #0e0e0e; stroke-width: 1.4; transition: fill 0.2s ease; }
+.water-exit:hover circle { fill: #ffffff; }
+.water-exit:hover path { stroke: #0e0e0e; }
+.water-exit:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; border-radius: 50%; }
+.water-failed { max-width: 60ch; padding: 20vh var(--page-gutter); }
+.water-failed a { text-decoration: underline; text-underline-offset: 4px; }

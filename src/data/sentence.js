@@ -5,6 +5,7 @@
 //   next   the branches that grow from it, as many as you like
 //   slug   a project: its picture is on the branch
 //   name   a project's label
+//   icon   "water": moving light in place of a project picture (WaterIcon.js)
 //   href   a link that opens when the branch is picked
 //   to     a page of this site that opens when the branch is picked
 //   copies text put on the clipboard when the branch is picked
@@ -16,7 +17,7 @@ export const ROOT = "alex";
 export const THANKS_AFTER = 3;
 
 export const BRANCHES = {
-  alex: { say: "Alex is", next: ["designer", "student", "reach"] },
+  alex: { say: "Alex is", next: ["designer", "student", "reach", "fan"] },
 
   designer: { say: "a multidisciplinary designer with experience in", label: "a multidisciplinary designer", next: TOPICS },
   student: {
@@ -25,6 +26,8 @@ export const BRANCHES = {
     next: ["experience", "resume", "reachToo"],
   },
   reach: { say: "easy to reach", next: [...REACH, "resumeToo"] },
+  fan: { say: "a huge fan of", next: ["water"] },
+  water: { label: "water", icon: "water", to: "/water" },
 
   experience: { say: ", with experience in", label: "with experience in", next: TOPICS },
   interfaces: { say: "interfaces, like", label: "interfaces", next: ["pennLabs", "pact", "aegis"] },
