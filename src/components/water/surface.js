@@ -6,6 +6,7 @@ import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 export const AREA = { w: 13, d: 9.5 }; // the simulated stretch of river, centred on 0
 export const FLOW = [0.26, 0.017]; // drift of the surface, units per second
 const SWELL = 0.8; // how much the water moves by itself: 0 lies still until touched, 1 is a lively river
+const CLOUDS = 0.2; // how fast cloud shadows cross, units per second; slower than FLOW
 const LIT = { w: 11, d: 8, z: 0 }; // where light on the bed is worked out
 const SIM = [720, 526], READ = [60, 44], LIGHT = [1360, 990];
 const MAX_DROPS = 16;
@@ -126,16 +127,26 @@ const SURFACE_FRAG = /* glsl */ `
   }
   float ripple(vec2 xz) { return texture2D(uState, xz / uSize + 0.5).r; }
 
-  // what the water mirrors: a wooded far bank, and a cool sky with some cloud over it
+  // what the water mirrors: a few broad trees on the far bank, and clouds going slowly over them
   vec3 sky(vec3 r) {
-    float az = atan(r.x, -r.z), el = r.y;
-    float trees = 0.2 + 0.05 * noise1(vec2(az * 5.0, 1.0)) + 0.025 * noise1(vec2(az * 19.0, 4.0)) + 0.07 * az;
-    vec2 q = r.xz / (el + 0.25);
+    float el = r.y, az = atan(r.x, -r.z);
+    vec2 q = r.xz / (el + 0.25) - vec2(uTime * 0.02, 0.0);
     float cloud = smoothstep(-0.25, 0.65, noise1(q * 1.1 + 3.0) * 0.7 + noise1(q * 2.7 + 9.0) * 0.35);
-    vec3 blue = mix(vec3(0.36, 0.52, 0.68), vec3(0.075, 0.2, 0.42), smoothstep(0.1, 0.8, el));
-    vec3 c = mix(blue, vec3(0.72, 0.78, 0.84), cloud * 0.75);
-    vec3 wood = mix(vec3(0.009, 0.015, 0.016), vec3(0.035, 0.05, 0.042), 0.5 + 0.5 * noise1(vec2(az * 30.0, el * 40.0)));
-    return mix(wood, c, smoothstep(trees - 0.09, trees + 0.13, el));
+    vec3 c = mix(mix(vec3(0.34, 0.54, 0.74), vec3(0.08, 0.24, 0.5), smoothstep(0.1, 0.8, el)), vec3(0.72, 0.78, 0.84), cloud * 0.7);
+    // each tree is one wide rounded shape; they stand taller at the sides
+    float x = az * 4.2 + 0.35, f = (fract(x) - 0.5) * 2.0, own = hash1(vec2(floor(x), 7.0));
+    float tree = 0.3 + 0.2 * smoothstep(0.1, 0.6, abs(az + 0.06)) + (0.12 + 0.2 * own) * (1.0 - f * f);
+    vec3 green = mix(vec3(0.012, 0.026, 0.018), vec3(0.07, 0.085, 0.035), (0.35 + 0.65 * own) * smoothstep(0.9, -0.7, f));
+    return mix(green, c, smoothstep(tree - 0.09, tree + 0.09, el));
+  }
+  // now and then a cloud covers the sun: how much of it, at a place on the water.
+  // One cloud every 20 units, each a bit different; the first starts just out of view
+  float shade(vec2 p) {
+    p.x += 8.0 - uTime * ${CLOUDS.toFixed(2)};
+    float which = floor(p.x / 20.0 + 0.5);
+    vec2 d = vec2(p.x - which * 20.0 + (which == 0.0 ? 0.0 : 5.0 * hash1(vec2(which, 3.0)) - 2.5), p.y + 1.6 - 2.2 * hash1(vec2(which, 9.0)));
+    float edge = length(d * vec2(0.8, 1.0)) + 0.9 * noise1(p * 0.7) + 0.35 * noise1(p * 1.9 + 7.0);
+    return smoothstep(3.1, 1.9, edge);
   }
 
   void main() {
@@ -143,6 +154,9 @@ const SURFACE_FRAG = /* glsl */ `
     vec3 col = base.rgb;
     vec3 hit = worldAt(vUv, texture2D(uDepth, vUv).r);
     vec3 rd = normalize(worldAt(vUv, 1.0) - uEye);
+    float cover = shade(hit.xz);
+    vec3 dim = mix(vec3(1.0), vec3(0.34, 0.4, 0.48), cover); // only skylight is left
+    col *= dim;
     if (rd.y < -0.01) {
       float t = -uEye.y / rd.y;
       vec3 p = uEye + rd * t;
@@ -164,7 +178,7 @@ const SURFACE_FRAG = /* glsl */ `
         vec2 uv = clamp(c.xy / c.w * 0.5 + 0.5, 0.001, 0.999);
         vec3 below = worldAt(uv, texture2D(uDepth, uv).r);
         if (below.y > p.y + 0.01) { uv = vUv; below = hit; } // that is something above the water
-        vec3 seen = texture2D(uScene, uv).rgb;
+        vec3 seen = texture2D(uScene, uv).rgb * dim;
 
         // light fades along its way through the water, red first, and leaves a murky green-black
         float path = length(below - p);
@@ -173,12 +187,13 @@ const SURFACE_FRAG = /* glsl */ `
         col = seen * through + murk * (1.0 - through);
 
         float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
-        vec3 r = reflect(rd, n);
+        // the far bank and clouds are big and far: they sway where the ripples would shred them
+        vec3 r = reflect(rd, normalize(vec3(-slope.x * 0.28, 1.0, -slope.y * 0.28)));
         r.y = abs(r.y);
         vec4 mirror = texture2D(uMirror, clamp(vUv + slope * vec2(0.22, -0.3) / (1.0 + t * 0.12), 0.0, 1.0));
-        vec3 above = mix(sky(r), mirror.rgb, mirror.a);
-        col = mix(col, above, min(1.0, fres * mix(1.5, 1.0, smoothstep(0.1, 0.6, fres))));
-        col += vec3(1.0, 0.95, 0.86) * pow(max(dot(r, uSun), 0.0), 500.0) * 3.0;
+        vec3 above = mix(sky(r), mirror.rgb * dim, mirror.a);
+        col = mix(col, above, min(1.0, fres * mix(3.0, 1.1, smoothstep(0.1, 0.6, fres))));
+        col += vec3(1.0, 0.95, 0.86) * pow(max(dot(reflect(rd, n), uSun), 0.0), 500.0) * 3.0 * (1.0 - cover);
       }
     }
     vec2 v = vUv - 0.5;

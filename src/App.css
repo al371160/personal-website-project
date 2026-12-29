@@ -843,10 +843,22 @@
   height: 60px;
   padding: 0 var(--page-gutter);
   box-sizing: border-box;
-  background: rgba(14, 14, 14, 0.95);
-  backdrop-filter: blur(10px);
   z-index: 100;
+  pointer-events: none; /* the fade reaches past the links; clicks go through it */
+  --bar: 14, 14, 14; /* the page's own dark, as r, g, b */
+  --bar-fade: 110px;
 }
+
+/* no solid bar: the page just darkens gradually towards the top, under the links */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--bar-fade);
+  background: linear-gradient(rgba(var(--bar), 0.96), rgba(var(--bar), 0.86) 30%, rgba(var(--bar), 0.55) 56%, rgba(var(--bar), 0.2) 80%, rgba(var(--bar), 0));
+}
+
+.topbar-inner { pointer-events: auto; }
 
 .topbar-inner {
   position: relative;
@@ -2292,11 +2304,7 @@
 [data-theme="hellorobo"] .loader-bar-track::before { background: var(--hr-line); }
 [data-theme="hellorobo"] .loader-bar-fill { background: var(--hr-orange); }
 
-[data-theme="hellorobo"] .topbar {
-  background: var(--hr-bg);
-  backdrop-filter: none;
-  border-bottom: 1px solid var(--hr-line);
-}
+[data-theme="hellorobo"] .topbar { --bar: 17, 17, 17; }
 
 [data-theme="hellorobo"] .topbar-logo,
 [data-theme="hellorobo"] .topbar-link,
@@ -2798,16 +2806,10 @@
   width: calc(100% + (var(--page-gutter) * 2));
   margin: -60px calc(var(--page-gutter) * -1) 0; /* up behind the top bar */
 }
-/* no bar here: the water just darkens gradually towards the top, under the links */
-:root:has(.page-water) .topbar { background: none; backdrop-filter: none; pointer-events: none; }
-:root:has(.page-water) .topbar-inner { pointer-events: auto; }
+/* a longer, lighter fade than on other pages, so the river shows behind the links */
+:root:has(.page-water) .topbar { --bar-fade: 170px; }
 :root:has(.page-water) .topbar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 170px;
   background: linear-gradient(rgba(5, 9, 10, 0.86), rgba(5, 9, 10, 0.7) 22%, rgba(5, 9, 10, 0.42) 48%, rgba(5, 9, 10, 0.16) 74%, rgba(5, 9, 10, 0));
-  pointer-events: none;
 }
 :root:has(.page-water) .topbar-link,
 :root:has(.page-water) .topbar-logo { color: #ffffff; }

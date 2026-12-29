@@ -21,7 +21,7 @@ export const BRANCHES = {
 
   designer: { say: "a multidisciplinary designer with experience in", label: "a multidisciplinary designer", next: TOPICS },
   student: {
-    say: "studying Computer Graphics and Computer Science at the University of Pennsylvania",
+    say: "studying Computer Graphics and Design at the University of Pennsylvania",
     label: "studying at Penn",
     next: ["experience", "resume", "reachToo"],
   },
