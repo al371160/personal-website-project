@@ -121,7 +121,7 @@ export default function WaterScene({ onFirstFrame }) {
       mesh.layers.enable(MIRRORED);
       fleet.add(mesh);
       return {
-        ...p, mesh, i, along: kept.along[i], x: 0, z: 0, y: 0, vy: 0, ox: 0, oz: 0, vx: 0, vz: 0, side: 0, gx: 0, gz: 0, spin: 0, pace: 1, hover: 0,
+        ...p, mesh, i, along: kept.along[i], x: 0, z: 0, y: 0, vy: 0, ox: 0, oz: 0, vx: 0, vz: 0, side: 0, gx: 0, gz: 0, spin: 0, pace: 1, lift: 0, tiltX: 0, tiltZ: 0,
         yaw: i * 2.4, turn: 0, phase: i * 1.7, radius: 0.5, fresh: true,
       };
     });
@@ -183,7 +183,7 @@ export default function WaterScene({ onFirstFrame }) {
     };
     const pick = () => {
       // a paper that has been caught stays caught while the pointer is near it
-      if (hovered && pointer.wet && Math.hypot(hovered.x - pointer.at.x, hovered.z - pointer.at.z) < hovered.radius * 2.1) return hovered;
+      if (hovered && pointer.wet && Math.hypot(hovered.x - pointer.at.x, hovered.z - pointer.at.z) < hovered.radius * 1.6) return hovered;
       ray.setFromCamera(pointer.ndc, camera);
       const [hit] = ray.intersectObjects(fleet.children, false);
       if (hit) return boats[hit.object.userData.boat];
@@ -266,15 +266,21 @@ export default function WaterScene({ onFirstFrame }) {
     const euler = new THREE.Euler(0, 0, 0, "XYZ"), heading = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
     const drift = (dt) => {
       for (const b of boats) {
-        const still = b === active;
-        b.pace += ((still ? 0 : 1) - b.pace) * (1 - Math.exp(-dt * 5));
+        const still = b === active && b !== dragging;
+        // reached by keyboard while out of sight: bring it into view
+        if (still && b !== hovered && Math.abs(b.x) > edge * 0.8) { b.along = 0.5 / SPREAD; b.ox = b.oz = 0; b.fresh = true; }
+        if (still && !b.fresh) {
+          // pointed at, it stops dead, and later sets off again from right here
+          b.pace = b.vx = b.vz = b.vy = b.turn = 0;
+          b.ox = b.x - overOf(b); b.oz = b.z - laneOf(b) - b.side;
+          continue;
+        }
+        b.pace += ((b === dragging ? 0 : 1) - b.pace) * (1 - Math.exp(-dt * 2));
         b.along += ((dt * FLOW[0]) / (2 * edge * SPREAD)) * b.pace * (reduceMotion ? 0.4 : 1);
         // pushed off course, it slides back into the current
         const drag = Math.exp(-dt * 0.9), home = Math.exp(-dt * 0.12);
         b.vx *= drag; b.vz *= drag;
         b.ox = (b.ox + b.vx * dt) * home; b.oz = (b.oz + b.vz * dt) * home;
-        // reached by keyboard while out of sight: bring it into view
-        if (still && b !== hovered && b !== dragging && b.along * SPREAD > 0.9) { b.along = 0.5 / SPREAD; b.fresh = true; }
         // at the end of the trip: round again from the left
         if (b.along >= 1) { b.along %= 1; b.ox = b.oz = b.vx = b.vz = b.side = 0; b.fresh = true; }
         kept.along[b.i] = b.along;
@@ -298,17 +304,20 @@ export default function WaterScene({ onFirstFrame }) {
         if (b === dragging && dt > 0) { b.gx += ((b.x - wasX) / dt - b.gx) * 0.2; b.gz += ((b.z - wasZ) / dt - b.gz) * 0.2; }
         b.radius = paperSize * 0.85;
 
-        b.hover += ((still ? 1 : 0) - b.hover) * (1 - Math.exp(-dt * 8));
-        const h = ease(clamp(b.hover, 0, 1)), e = 0.35;
+        b.lift += ((b === dragging ? 1 : 0) - b.lift) * (1 - Math.exp(-dt * 8));
+        const h = ease(clamp(b.lift, 0, 1)), e = 0.35;
         const sx = clamp((water.heightAt(b.x + e, b.z) - water.heightAt(b.x - e, b.z)) / (2 * e), -0.2, 0.2);
         const sz = clamp((water.heightAt(b.x, b.z + e) - water.heightAt(b.x, b.z - e)) / (2 * e), -0.2, 0.2);
         const level = clamp(water.heightAt(b.x, b.z), -0.08, 0.1) + (reduceMotion ? 0 : Math.sin(clock * 1.3 + b.phase) * 0.012) + h * 0.07;
         b.vy += ((level - b.y) * 60 - b.vy * 7) * dt;
         b.y += b.vy * dt;
         b.turn += (0.07 * Math.sin(clock * 0.21 + b.phase) - b.turn) * (1 - Math.exp(-dt * 0.8));
-        if (!still) b.yaw += b.turn * dt * (reduceMotion ? 0.3 : 1);
+        if (b !== dragging) b.yaw += b.turn * dt * (reduceMotion ? 0.3 : 1);
         const rock = reduceMotion ? 0 : 0.045;
-        euler.set(sz * 1.2 + Math.sin(clock * 0.9 + b.phase) * rock, 0, -sx * 1.2 + Math.cos(clock * 1.1 + b.phase * 1.4) * rock);
+        const settle = 1 - Math.exp(-dt * 6);
+        b.tiltX += (sz * 1.2 + Math.sin(clock * 0.9 + b.phase) * rock - b.tiltX) * settle;
+        b.tiltZ += (-sx * 1.2 + Math.cos(clock * 1.1 + b.phase * 1.4) * rock - b.tiltZ) * settle;
+        euler.set(b.tiltX, 0, b.tiltZ);
         b.mesh.quaternion.setFromEuler(euler).multiply(heading.setFromAxisAngle(UP, b.yaw));
         b.mesh.scale.setScalar(paperSize * (1 + h * 0.12));
         b.mesh.position.set(b.x, b.y, b.z);
@@ -332,9 +341,11 @@ export default function WaterScene({ onFirstFrame }) {
         pointer.x = clamp(box.left + ((v.x + 1) / 2) * box.width, 20, box.right - 250);
         pointer.y = clamp(box.top + ((1 - v.y) / 2) * box.height, box.top + 20, box.bottom - 190);
       }
-      // near the edges the card opens inwards
+      // near the edges the card opens inwards; the plus stays on the pointer
       const left = pointer.x > window.innerWidth - 260 && pointer.inside, up = pointer.y > window.innerHeight - 190 && pointer.inside;
-      cursorEl.style.transform = `translate(${pointer.x - (left ? 236 : 0)}px, ${pointer.y - (up ? 172 : 0)}px)`;
+      cursorEl.style.transform = `translate(${pointer.x}px, ${pointer.y}px) translate(${left ? -100 : 0}%, ${up ? -100 : 0}%)`;
+      cursorEl.classList.toggle("opens-left", left);
+      cursorEl.classList.toggle("opens-up", up);
       cursorEl.classList.toggle("is-on", !!shown);
       canvas.style.cursor = dragging ? "grabbing" : shown ? "none" : "default";
       const key = shown?.slug || "";

@@ -506,6 +506,14 @@
   display: block;
 }
 
+/* by the right or bottom edge the card opens the other way */
+.pool-cursor.opens-left .pool-cursor-row { flex-direction: row-reverse; transform: translate(14px, -14px); }
+.pool-cursor.opens-left .pool-cursor-img { margin: 0 14px 0 auto; }
+.pool-cursor.opens-up { display: flex; flex-direction: column-reverse; }
+.pool-cursor.opens-up .pool-cursor-row { transform: translate(-14px, 14px); }
+.pool-cursor.opens-up.opens-left .pool-cursor-row { transform: translate(14px, 14px); }
+.pool-cursor.opens-up .pool-cursor-img { transform: translate(0, 14px); }
+
 /* keyboard access to everything clickable in the pool; shown only on focus */
 .pool-links {
   position: absolute;
