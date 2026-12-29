@@ -8,7 +8,9 @@ export const FLOW = [0.26, 0.017]; // drift of the surface, units per second
 const SWELL = 0.8; // how much the water moves by itself: 0 lies still until touched, 1 is a lively river
 const CLOUDS = 0.2; // how fast cloud shadows cross, units per second; slower than FLOW
 const LIT = { w: 11, d: 8, z: 0 }; // where light on the bed is worked out
-const SIM = [720, 526], READ = [60, 44], LIGHT = [1360, 990];
+const SIM = [640, 468], READ = [60, 44], SKIN = [640, 468], LIGHT = [1100, 800];
+const REST = 10; // seconds without a touch after which the ripples are gone, and stop being worked out
+const BANK = 1.6; // how far round the far bank goes, in radians to each side
 const MAX_DROPS = 16;
 const STEP = 1 / 120;
 
@@ -63,6 +65,24 @@ const SIM_FRAG = /* glsl */ `
     gl_FragColor = vec4(clamp(n, -0.3, 0.3), s.r, 0.0, 1.0);
   }
 `;
+// Everything that shapes the surface, worked out once per frame for all who need it:
+// xy the slope, z the height, w the height as the light on the bed sees it
+const SKIN_FRAG = /* glsl */ `
+  varying vec2 vUv;
+  uniform sampler2D uState;
+  uniform vec2 uSize;
+  uniform float uTime;
+  ${WAVES}
+  float ripple(vec2 w) { return texture2D(uState, w / uSize + 0.5).r; }
+  void main() {
+    const float e = 0.026;
+    vec2 w = (vUv - 0.5) * uSize, x = vec2(e, 0.0), z = vec2(0.0, e);
+    float swell = waves(w, uTime, 0.8), r = ripple(w);
+    vec2 slope = (vec2(waves(w + x, uTime, 0.8), waves(w + z, uTime, 0.8)) - swell) / e;
+    slope += vec2(ripple(w + x) - ripple(w - x), ripple(w + z) - ripple(w - z)) / (2.0 * e);
+    gl_FragColor = vec4(slope, swell + r, r * 1.5 + swell * 3.4);
+  }
+`;
 const READ_FRAG = /* glsl */ `
   varying vec2 vUv;
   uniform sampler2D uState;
@@ -75,13 +95,11 @@ const READ_FRAG = /* glsl */ `
 // Bend the sun through a fine grid over the water and measure how much each piece
 // shrank (light gathers) or grew (light spreads) by the time it lands.
 const LIGHT_VERT = /* glsl */ `
-  uniform sampler2D uState;
+  uniform sampler2D uSkin;
   uniform vec2 uSize, uCell;
   uniform vec3 uLit, uSun;
-  uniform float uTime;
   varying vec2 vOld, vNew;
-  ${WAVES}
-  float surf(vec2 w) { return texture2D(uState, w / uSize + 0.5).r * 1.5 + waves(w, uTime, 0.8) * 3.4; }
+  float surf(vec2 w) { return texture2D(uSkin, w / uSize + 0.5).a; }
   void main() {
     vec2 w = (uv - 0.5) * uLit.xy + vec2(0.0, uLit.z);
     float h = surf(w);
@@ -101,6 +119,10 @@ const LIGHT_FRAG = /* glsl */ `
     gl_FragColor = vec4(vec3(min(before / max(after, 1e-7), 7.0)), 1.0);
   }
 `;
+// three spins the shadow blur differently at every pixel, which reads as grain once
+// the water bends it; the same turn everywhere gives a clean soft edge
+export const shadowGLSL = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll("interleavedGradientNoise( gl_FragCoord.xy ) * PI2", "0.6");
+
 export const lightGLSL = /* glsl */ `
   uniform sampler2D uLightMap; uniform vec3 uLit; uniform vec2 uLean;
   float lightAt(vec3 p) {
@@ -113,31 +135,48 @@ export const lightGLSL = /* glsl */ `
   }
 `;
 
+// The skyline of the far bank, by direction: x the pines, y the hill behind them.
+// It never moves, so it is drawn once into a strip one pixel high.
+const BANK_FRAG = /* glsl */ `
+  varying vec2 vUv;
+  ${noiseGLSL}
+  float pines(float x, float size) { // pointed tops of uneven height, side by side
+    float f = abs(fract(x) - 0.5) * 2.0;
+    return size * (0.45 + 0.55 * hash1(vec2(floor(x), 7.0))) * (1.0 - f);
+  }
+  void main() {
+    float az = (vUv.x - 0.5) * ${(BANK * 2).toFixed(1)};
+    // taller at the sides, open in the middle
+    float near = 0.3 + 0.24 * smoothstep(0.1, 0.6, abs(az + 0.06)) + 0.07 * noise1(vec2(az * 4.0, 5.0));
+    near += max(pines(az * 17.0, 0.1), pines(az * 27.0 + 0.4, 0.075));
+    gl_FragColor = vec4(near, 0.47 + 0.2 * noise1(vec2(az * 1.7, 2.0)), 0.0, 1.0);
+  }
+`;
+
 const SURFACE_FRAG = /* glsl */ `
   varying vec2 vUv;
-  uniform sampler2D uScene, uDepth, uState, uMirror;
+  uniform sampler2D uScene, uDepth, uSkin, uBank, uMirror;
   uniform mat4 uUnproject, uProject;
   uniform vec3 uEye, uSun;
   uniform vec2 uSize;
   uniform float uTime;
-  ${WAVES}
+  ${noiseGLSL}
   vec3 worldAt(vec2 uv, float d) {
     vec4 p = uUnproject * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
     return p.xyz / p.w;
   }
-  float ripple(vec2 xz) { return texture2D(uState, xz / uSize + 0.5).r; }
+  vec4 skin(vec2 xz) { return texture2D(uSkin, xz / uSize + 0.5); }
 
-  // what the water mirrors: a few broad trees on the far bank, and clouds going slowly over them
+  // what the water mirrors: pines and a hill on the far bank, and clouds going slowly over them
   vec3 sky(vec3 r) {
     float el = r.y, az = atan(r.x, -r.z);
+    vec2 bank = texture2D(uBank, vec2(az / ${(BANK * 2).toFixed(1)} + 0.5, 0.5)).rg;
     vec2 q = r.xz / (el + 0.25) - vec2(uTime * 0.02, 0.0);
     float cloud = smoothstep(-0.25, 0.65, noise1(q * 1.1 + 3.0) * 0.7 + noise1(q * 2.7 + 9.0) * 0.35);
-    vec3 c = mix(mix(vec3(0.34, 0.54, 0.74), vec3(0.08, 0.24, 0.5), smoothstep(0.1, 0.8, el)), vec3(0.72, 0.78, 0.84), cloud * 0.7);
-    // each tree is one wide rounded shape; they stand taller at the sides
-    float x = az * 4.2 + 0.35, f = (fract(x) - 0.5) * 2.0, own = hash1(vec2(floor(x), 7.0));
-    float tree = 0.3 + 0.2 * smoothstep(0.1, 0.6, abs(az + 0.06)) + (0.12 + 0.2 * own) * (1.0 - f * f);
-    vec3 green = mix(vec3(0.012, 0.026, 0.018), vec3(0.07, 0.085, 0.035), (0.35 + 0.65 * own) * smoothstep(0.9, -0.7, f));
-    return mix(green, c, smoothstep(tree - 0.09, tree + 0.09, el));
+    vec3 c = mix(mix(vec3(0.36, 0.52, 0.68), vec3(0.075, 0.2, 0.42), smoothstep(0.1, 0.8, el)), vec3(0.72, 0.78, 0.84), cloud * 0.75);
+    vec3 hill = mix(vec3(0.1, 0.15, 0.17), c, 0.25);
+    c = mix(hill, c, smoothstep(bank.y - 0.02, bank.y + 0.03, el));
+    return mix(vec3(0.019, 0.033, 0.025), c, smoothstep(bank.x - 0.035, bank.x + 0.035, el));
   }
   // now and then a cloud covers the sun: how much of it, at a place on the water.
   // One cloud every 20 units, each a bit different; the first starts just out of view
@@ -157,44 +196,41 @@ const SURFACE_FRAG = /* glsl */ `
     float cover = shade(hit.xz);
     vec3 dim = mix(vec3(1.0), vec3(0.34, 0.4, 0.48), cover); // only skylight is left
     col *= dim;
-    if (rd.y < -0.01) {
+    if (rd.y < -0.01 && base.a < 0.999) {
       float t = -uEye.y / rd.y;
       vec3 p = uEye + rd * t;
-      p = uEye + rd * ((ripple(p.xz) - uEye.y) / rd.y);
-      t = dot(p - uEye, rd);
-      if (t < dot(hit - uEye, rd) + 0.003) {
-        // details smaller than a pixel only shimmer, so they fade with distance
-        float fine = smoothstep(14.0, 3.0, t), e = 0.012 + t * 0.004;
-        float h = waves(p.xz, uTime, fine);
-        vec2 slope = vec2(waves(p.xz + vec2(e, 0.0), uTime, fine) - h, waves(p.xz + vec2(0.0, e), uTime, fine) - h) / e;
-        float q = 0.024;
-        slope += vec2(ripple(p.xz + vec2(q, 0.0)) - ripple(p.xz - vec2(q, 0.0)), ripple(p.xz + vec2(0.0, q)) - ripple(p.xz - vec2(0.0, q))) / (2.0 * q);
-        vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
+      p = uEye + rd * ((skin(p.xz).z - uEye.y) / rd.y);
+      // at the rim of a paper, look past it to the bed
+      if (hit.y > p.y) hit = uEye + rd * ((-${BED} - uEye.y) / rd.y);
+      vec2 slope = skin(p.xz).xy;
+      vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
 
-        // bend what lies below by how far refraction would move it
-        vec3 bent = refract(rd, n, 1.0 / 1.333), level = refract(rd, vec3(0.0, 1.0, 0.0), 1.0 / 1.333);
-        float reach = clamp(p.y - hit.y, 0.0, 1.5);
-        vec4 c = uProject * vec4(hit + (bent - level) * reach * 1.2, 1.0);
-        vec2 uv = clamp(c.xy / c.w * 0.5 + 0.5, 0.001, 0.999);
-        vec3 below = worldAt(uv, texture2D(uDepth, uv).r);
-        if (below.y > p.y + 0.01) { uv = vUv; below = hit; } // that is something above the water
-        vec3 seen = texture2D(uScene, uv).rgb * dim;
+      // bend what lies below by how far refraction would move it
+      vec3 bent = refract(rd, n, 1.0 / 1.333), level = refract(rd, vec3(0.0, 1.0, 0.0), 1.0 / 1.333);
+      float reach = clamp(p.y - hit.y, 0.0, 1.5);
+      vec4 c = uProject * vec4(hit + (bent - level) * reach * 1.2, 1.0);
+      vec2 uv = clamp(c.xy / c.w * 0.5 + 0.5, 0.001, 0.999);
+      vec3 below = worldAt(uv, texture2D(uDepth, uv).r);
+      vec4 got = texture2D(uScene, uv);
+      if (got.a > 0.0) { got = base; below = hit; } // that is something above the water
+      vec3 seen = got.rgb * dim;
 
-        // light fades along its way through the water, red first, and leaves a murky green-black
-        float path = length(below - p);
-        vec3 through = exp(-path * vec3(0.62, 0.36, 0.34));
-        vec3 murk = mix(vec3(0.016, 0.034, 0.034), vec3(0.003, 0.0075, 0.0095), smoothstep(0.8, 4.0, path));
-        col = seen * through + murk * (1.0 - through);
+      // light fades along its way through the water, red first, and leaves a murky green-black
+      float path = length(below - p);
+      vec3 through = exp(-path * vec3(0.62, 0.36, 0.34));
+      vec3 murk = mix(vec3(0.016, 0.034, 0.034), vec3(0.003, 0.0075, 0.0095), smoothstep(0.8, 4.0, path));
+      col = seen * through + murk * (1.0 - through);
 
-        float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
-        // the far bank and clouds are big and far: they sway where the ripples would shred them
-        vec3 r = reflect(rd, normalize(vec3(-slope.x * 0.28, 1.0, -slope.y * 0.28)));
-        r.y = abs(r.y);
-        vec4 mirror = texture2D(uMirror, clamp(vUv + slope * vec2(0.22, -0.3) / (1.0 + t * 0.12), 0.0, 1.0));
-        vec3 above = mix(sky(r), mirror.rgb * dim, mirror.a);
-        col = mix(col, above, min(1.0, fres * mix(3.0, 1.1, smoothstep(0.1, 0.6, fres))));
-        col += vec3(1.0, 0.95, 0.86) * pow(max(dot(reflect(rd, n), uSun), 0.0), 500.0) * 3.0 * (1.0 - cover);
-      }
+      float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
+      // the far bank and clouds are big and far: they sway where the ripples would shred them
+      vec3 r = reflect(rd, normalize(vec3(-slope.x * 0.28, 1.0, -slope.y * 0.28)));
+      r.y = abs(r.y);
+      vec4 paperBelow = texture2D(uMirror, clamp(vUv + slope * vec2(0.22, -0.3) / (1.0 + t * 0.12), 0.0, 1.0));
+      col = mix(col, sky(r) * (1.0 - paperBelow.a) + paperBelow.rgb * dim, min(1.0, fres * mix(3.0, 1.1, smoothstep(0.1, 0.6, fres))));
+      col += vec3(1.0, 0.95, 0.86) * pow(max(dot(reflect(rd, n), uSun), 0.0), 500.0) * 3.0 * (1.0 - cover);
+      // the paper's own share of a pixel on its edge, so edges stay smooth
+      vec3 paper = got.a > 0.0 ? base.rgb * base.a : max(base.rgb - got.rgb * (1.0 - base.a), 0.0);
+      col = paper * dim + col * (1.0 - base.a);
     }
     vec2 v = vUv - 0.5;
     col *= 1.0 - dot(v, v) * 0.55;
@@ -211,6 +247,7 @@ export function createWater(renderer, sun) {
   });
   let state = target(...SIM), spare = target(...SIM);
   const small = target(...READ, { type: THREE.UnsignedByteType }), light = target(...LIGHT);
+  const skin = target(...SKIN, { wrapS: THREE.MirroredRepeatWrapping, wrapT: THREE.MirroredRepeatWrapping });
   const time = { value: 0 }, stateU = { value: state.texture }, lit = { value: new THREE.Vector3(LIT.w, LIT.d, LIT.z) };
   // how far sideways the sun travels per unit of depth, under level water
   const k = 1 / 1.333, down = Math.sqrt(1 - k * k * (1 - sun.y * sun.y));
@@ -220,14 +257,21 @@ export function createWater(renderer, sun) {
   const quad = (fragmentShader, uniforms) => new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false }));
   const sim = quad(SIM_FRAG, { uState: stateU, uSize: { value: size }, uTexel: { value: new THREE.Vector2(1 / SIM[0], 1 / SIM[1]) }, uDrops: { value: drops }, uCount: { value: 0 } });
   const read = quad(READ_FRAG, { uState: stateU });
+  const shape = quad(SKIN_FRAG, { uState: stateU, uSize: { value: size }, uTime: time });
+  const bank = target(1024, 1);
+  const skyline = quad(BANK_FRAG, {});
+  renderer.setRenderTarget(bank);
+  skyline.render(renderer);
+  skyline.material.dispose(); skyline.dispose();
   const surface = quad(SURFACE_FRAG, {
-    uScene: { value: null }, uDepth: { value: null }, uMirror: { value: null }, uState: stateU, uTime: time, uSize: { value: size },
+    uBank: { value: bank.texture },
+    uScene: { value: null }, uDepth: { value: null }, uSkin: { value: skin.texture }, uMirror: { value: null }, uTime: time, uSize: { value: size },
     uUnproject: { value: new THREE.Matrix4() }, uProject: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uSun: { value: sun },
   });
 
   const GX = 380, GZ = 336;
   const beams = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, GX, GZ), new THREE.ShaderMaterial({
-    uniforms: { uState: stateU, uSize: { value: size }, uLit: lit, uCell: { value: new THREE.Vector2(LIT.w / GX, LIT.d / GZ) }, uTime: time, uSun: { value: sun } },
+    uniforms: { uSkin: { value: skin.texture }, uSize: { value: size }, uLit: lit, uCell: { value: new THREE.Vector2(LIT.w / GX, LIT.d / GZ) }, uSun: { value: sun } },
     vertexShader: LIGHT_VERT, fragmentShader: LIGHT_FRAG,
     blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
   }));
@@ -235,14 +279,18 @@ export function createWater(renderer, sun) {
   const still = new THREE.Camera();
 
   const queue = [], heights = new Float32Array(READ[0] * READ[1]), bytes = new Uint8Array(READ[0] * READ[1] * 4);
-  let reading = false, live = true, late = 0;
-  for (const t of [state, spare]) { renderer.setRenderTarget(t); renderer.setClearColor(0, 1); renderer.clear(); }
-  renderer.setRenderTarget(null);
+  let reading = false, live = true, late = 0, idle = REST;
+  const settle = () => {
+    for (const t of [state, spare]) { renderer.setRenderTarget(t); renderer.setClearColor(0, 1); renderer.clear(); }
+    renderer.setRenderTarget(null);
+    heights.fill(0);
+  };
+  settle();
 
   return {
     // for materials that lie under the water
-    uniforms: { uLightMap: { value: light.texture }, uLit: lit, uLean: lean },
-    disturb(x, z, radius, amount) { if (queue.length < 160) queue.push([x, z, radius, amount]); },
+    uniforms: { uLightMap: { value: light.texture }, uLit: lit, uLean: lean, uSkin: { value: skin.texture }, uSize: { value: size }, uFlip: { value: 1 } }, // uFlip: -1 while drawing the reflection
+    disturb(x, z, radius, amount) { idle = 0; if (queue.length < 160) queue.push([x, z, radius, amount]); },
     // height of the ripples (a frame or two old), for things that float
     heightAt(x, z) {
       const [w, h] = READ;
@@ -252,7 +300,10 @@ export function createWater(renderer, sun) {
     },
     update(dt, clock) {
       time.value = clock;
-      late = Math.min(late + dt, STEP * 4);
+      const moving = idle < REST;
+      idle += dt;
+      if (moving && idle >= REST) settle();
+      late = moving ? Math.min(late + dt, STEP * 4) : 0;
       while (late >= STEP) {
         late -= STEP;
         const batch = queue.splice(0, MAX_DROPS);
@@ -264,15 +315,17 @@ export function createWater(renderer, sun) {
         [state, spare] = [spare, state];
       }
       stateU.value = state.texture;
-      if (!reading) {
+      if (moving && !reading) {
         reading = true;
         renderer.setRenderTarget(small);
         read.render(renderer);
         renderer.readRenderTargetPixelsAsync(small, 0, 0, ...READ, bytes).then(() => {
-          if (live) for (let i = 0; i < heights.length; i += 1) heights[i] = ((bytes[i * 4] + bytes[i * 4 + 1] / 255) / 255 - 0.5) / 2;
+          if (live && idle < REST) for (let i = 0; i < heights.length; i += 1) heights[i] = ((bytes[i * 4] + bytes[i * 4 + 1] / 255) / 255 - 0.5) / 2;
           reading = false;
         }, () => { reading = false; });
       }
+      renderer.setRenderTarget(skin);
+      shape.render(renderer);
       renderer.setRenderTarget(light);
       renderer.setClearColor(0, 1);
       renderer.clear();
@@ -292,8 +345,8 @@ export function createWater(renderer, sun) {
     },
     dispose() {
       live = false;
-      [state, spare, small, light].forEach((t) => t.dispose());
-      [sim, read, surface].forEach((q) => { q.material.dispose(); q.dispose(); });
+      [state, spare, small, skin, bank, light].forEach((t) => t.dispose());
+      [sim, read, shape, surface].forEach((q) => { q.material.dispose(); q.dispose(); });
       beams.geometry.dispose(); beams.material.dispose();
     },
   };

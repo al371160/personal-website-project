@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
-import { BED, lightGLSL, noiseGLSL } from "./surface";
+import { BED, lightGLSL, noiseGLSL, shadowGLSL } from "./surface";
 
 const TILE = 5.5;
 const TALL = 0.4; // heights are stored as a fraction of this
@@ -162,11 +162,11 @@ function photograph(renderer, sun, res) {
   material.side = THREE.DoubleSide;
 
   const raw = (depthBuffer) => new THREE.WebGLRenderTarget(res, res, { type: THREE.HalfFloatType, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer });
-  const kept = () => new THREE.WebGLRenderTarget(res, res, {
+  const kept = (size) => new THREE.WebGLRenderTarget(size, size, {
     wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false,
-    generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8,
+    generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4,
   });
-  const color = raw(true), shape = raw(true), map = kept(), normals = kept();
+  const color = raw(true), shape = raw(true), map = kept(res), normals = kept(res / 2);
   const auto = renderer.autoClear;
   renderer.autoClear = false;
   [color, shape].forEach((target, mode) => {
@@ -199,7 +199,8 @@ function photograph(renderer, sun, res) {
 export function createBed(renderer, water, sun) {
   const small = Math.min(window.screen.width, window.screen.height) < 600;
   const { map, normals } = photograph(renderer, sun, Math.min(renderer.capabilities.maxTextureSize, small ? 2048 : 3072));
-  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, envMapIntensity: 0.5 });
+  // simple lighting: matt stones, skylight from above, and a wet sheen
+  const material = new THREE.MeshLambertMaterial({ color: 0xffffff });
   material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, water.uniforms, { uStones: { value: map.texture }, uStoneNormals: { value: normals.texture } });
     sh.vertexShader = sh.vertexShader
@@ -207,6 +208,7 @@ export function createBed(renderer, water, sun) {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPos = (modelMatrix * vec4(position, 1.0)).xyz;");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>\nvarying vec3 vPos; uniform sampler2D uStones, uStoneNormals;\n${lightGLSL}`)
+      .replace("#include <shadowmap_pars_fragment>", shadowGLSL)
       .replace("#include <color_fragment>", `#include <color_fragment>
         vec4 stones = texture2D(uStones, vPos.xz / ${TILE.toFixed(1)});
         diffuseColor.rgb = stones.rgb * stones.rgb;`)
@@ -214,8 +216,13 @@ export function createBed(renderer, water, sun) {
         normal = normalize((viewMatrix * vec4(texture2D(uStoneNormals, vPos.xz / ${TILE.toFixed(1)}).rgb * 2.0 - 1.0, 0.0)).xyz);`)
       .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
         float I = lightAt(vPos);
-        reflectedLight.directDiffuse *= (0.2 + 0.85 * pow(I, 1.5)) * mix(0.12, 1.0, stones.a);
-        reflectedLight.directSpecular *= 0.25 * I * stones.a;`);
+        vec3 up = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+        reflectedLight.indirectDiffuse = diffuseColor.rgb * mix(vec3(0.075, 0.092, 0.115), vec3(0.21, 0.255, 0.325), 0.5 + 0.5 * dot(normal, up));
+        vec3 halfway = normalize(directionalLights[0].direction + normalize(vViewPosition));
+        reflectedLight.directDiffuse *= I * sqrt(I) * 0.85 + 0.2;
+        reflectedLight.directDiffuse += reflectedLight.directDiffuse / max(diffuseColor.rgb, 0.02) * pow(max(dot(normal, halfway), 0.0), 18.0) * 0.02;
+        reflectedLight.directDiffuse *= mix(0.12, 1.0, stones.a);`)
+      .replace("#include <dithering_fragment>", "gl_FragColor.a = 0.0;"); // alpha marks what is above the water
   };
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(30, 24).rotateX(-Math.PI / 2), material);
   mesh.position.y = -BED;

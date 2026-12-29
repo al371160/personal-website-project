@@ -35,6 +35,7 @@ const LANES = [0.5, 0.12, 0.72, 0.3, 0.9, 0.04, 0.6, 0.2, 0.8];
 const SPREAD = 2.2;
 const SLANT = FLOW[1] / FLOW[0]; // the current runs left to right
 const CENTRE = new THREE.Vector2();
+
 const MIRRORED = 1; // layer drawn into the reflection
 
 const clamp = THREE.MathUtils.clamp;
@@ -76,7 +77,7 @@ export default function WaterScene({ onFirstFrame }) {
       setFailed(err);
       return undefined;
     }
-    let pixels = Math.min(window.devicePixelRatio, 1.75);
+    let pixels = Math.min(window.devicePixelRatio, 1.5);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.shadowMap.enabled = true;
@@ -90,12 +91,16 @@ export default function WaterScene({ onFirstFrame }) {
     scene.environment = env.texture;
     scene.environmentIntensity = 0.75;
     const sun = new THREE.DirectionalLight(0xfff0da, 4.2);
-    sun.position.copy(SUN).multiplyScalar(24);
+    sun.position.copy(SUN).multiplyScalar(24).z += 0.5;
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 50 });
+    // the shadow map lies along the river and covers only the part in view (see resize)
+    sun.shadow.mapSize.set(1536, 768);
+    Object.assign(sun.shadow.camera, { top: 3.6, bottom: -3.6, near: 20, far: 28 });
+    sun.shadow.camera.up.set(0, 0, -1);
+    sun.target.position.set(0, 0, 0.5);
     sun.shadow.bias = -0.0006;
-    sun.shadow.normalBias = 0.015;
+    sun.shadow.normalBias = 0.02;
+    sun.shadow.radius = 2.5;
     sun.layers.enable(MIRRORED);
     scene.add(sun, sun.target);
 
@@ -104,15 +109,16 @@ export default function WaterScene({ onFirstFrame }) {
     scene.add(bed.mesh);
 
     const main = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) });
-    const mirror = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+
+    const mirror = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
 
     /* ── the paper ── */
     const fleet = new THREE.Group();
     scene.add(fleet);
     const boats = PAPERS.map((p, i) => {
-      const mesh = foldPaper(p.shape, ...p.paper);
-      mesh.layers.enable(MIRRORED);
+      const mesh = foldPaper(p.shape, ...p.paper, water, SUN);
       mesh.userData.boat = i;
+      mesh.layers.enable(MIRRORED);
       fleet.add(mesh);
       return {
         ...p, mesh, i, along: kept.along[i], x: 0, z: 0, y: 0, vy: 0, ox: 0, oz: 0, vx: 0, vz: 0, side: 0, gx: 0, gz: 0, spin: 0, pace: 1, hover: 0,
@@ -152,6 +158,8 @@ export default function WaterScene({ onFirstFrame }) {
       top = spot.z;
       onWater(1, 0.7, spot);
       edge = clamp(spot.x + 1, 2.4, 7); // far enough out to be off screen
+      Object.assign(sun.shadow.camera, { left: -edge, right: edge });
+      sun.shadow.camera.updateProjectionMatrix();
     };
 
     /* ── pointer ── */
@@ -339,25 +347,23 @@ export default function WaterScene({ onFirstFrame }) {
     };
 
     /* ── drawing ── */
-    const clip = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 0)];
+    // the paper upside down, lit from below, is what the water sees; half size is plenty
     const drawMirror = () => {
-      // the paper upside down, lit from below, is what the water sees
       fleet.scale.y = -1;
       sun.position.y *= -1;
+      water.uniforms.uFlip.value = -1;
       camera.layers.set(MIRRORED);
       renderer.shadowMap.autoUpdate = false;
-      renderer.clippingPlanes = clip;
       renderer.setRenderTarget(mirror);
       renderer.setClearColor(0, 0);
       renderer.clear();
       renderer.render(scene, camera);
-      renderer.clippingPlanes = [];
       renderer.shadowMap.autoUpdate = true;
       camera.layers.set(0);
+      water.uniforms.uFlip.value = 1;
       sun.position.y *= -1;
       fleet.scale.y = 1;
-      fleet.updateMatrixWorld(true);
-      sun.updateMatrixWorld();
+      fleet.updateMatrixWorld(true); // the pointer looks for papers where they really are
     };
 
     let raf = 0, last = 0, first = true, frames = 0, spent = 0;
@@ -376,7 +382,7 @@ export default function WaterScene({ onFirstFrame }) {
       drift(dt);
       water.update(dt, clock * (reduceMotion ? 0.5 : 1));
       renderer.setRenderTarget(main);
-      renderer.setClearColor(0x05090a, 1);
+      renderer.setClearColor(0x05090a, 0);
       renderer.clear();
       renderer.render(scene, camera);
       drawMirror();

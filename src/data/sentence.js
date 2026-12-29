@@ -17,7 +17,7 @@ export const ROOT = "alex";
 export const THANKS_AFTER = 3;
 
 export const BRANCHES = {
-  alex: { say: "Alex is", next: ["designer", "student", "reach", "fan"] },
+  alex: { say: "Alex is", next: ["designer", "student", "reach", "happiest"] },
 
   designer: { say: "a multidisciplinary designer with experience in", label: "a multidisciplinary designer", next: TOPICS },
   student: {
@@ -26,8 +26,8 @@ export const BRANCHES = {
     next: ["experience", "resume", "reachToo"],
   },
   reach: { say: "easy to reach", next: [...REACH, "resumeToo"] },
-  fan: { say: "a huge fan of", next: ["water"] },
-  water: { label: "water", icon: "water", to: "/water" },
+  happiest: { say: "happiest", next: ["water"] },
+  water: { label: "near water", icon: "water", to: "/water" },
 
   experience: { say: ", with experience in", label: "with experience in", next: TOPICS },
   interfaces: { say: "interfaces, like", label: "interfaces", next: ["pennLabs", "pact", "aegis"] },

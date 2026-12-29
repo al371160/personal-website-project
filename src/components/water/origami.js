@@ -2,7 +2,7 @@
 // [side, ...corners]: side 0 is the coloured side of the sheet, 1 the back.
 // Fronts point along +x and y is up; the waterline is y = 0.
 import * as THREE from "three";
-import { noiseGLSL } from "./surface";
+import { noiseGLSL, shadowGLSL } from "./surface";
 
 const flip = (faces) => faces.map(([s, ...c]) => [s, ...c.map(([x, y, z]) => [x, y, -z])]);
 const both = (faces) => [...faces, ...flip(faces)];
@@ -73,7 +73,7 @@ const MODELS = {
     [1, [0, 0.63, 0.375], [0.6, 0.63, 0.02], [0.02, 0.1, 0.26]],
     [1, [0, 0.63, 0.375], [-0.6, 0.63, 0.02], [-0.34, 0.16, 0.16]],
     [0, [0.32, -0.24, 0], [0, -0.24, 0.17], [-0.32, -0.24, 0]],
-    [1, [0.5, 0.3, 0], [0, 0.3, 0.27], [-0.5, 0.3, 0]],
+    [0, [0.453, 0.14, 0], [0, 0.14, 0.254], [-0.453, 0.14, 0]],
   ]),
   // the fortune teller
   fortune: () => spin([
@@ -95,7 +95,7 @@ const MODELS = {
   ]),
 };
 
-export function foldPaper(shape, front, back) {
+export function foldPaper(shape, front, back, water, sun) {
   const pos = [], col = [], edge = [];
   const sides = [front, back].map((c) => new THREE.Color(c));
   for (const [side, ...pts] of MODELS[shape]()) {
@@ -118,11 +118,20 @@ export function foldPaper(shape, front, back) {
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide, envMapIntensity: 0.9 });
   material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, water.uniforms, { uSunward: { value: sun } });
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 fold; varying vec3 vFold, vOwn; varying float vUp;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFold = fold; vOwn = position; vUp = (modelMatrix * vec4(position, 1.0)).y;");
+      .replace("#include <common>", "#include <common>\nattribute vec3 fold; uniform vec3 uSunward; uniform vec2 uSize; uniform float uFlip; varying vec3 vFold, vOwn; varying float vUp; varying vec2 vWet;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFold = fold; vOwn = position; vec3 inWorld = (modelMatrix * vec4(position, 1.0)).xyz;\nvUp = inWorld.y * uFlip; vWet = inWorld.xz / uSize + 0.5;")
+      // paper has two sides: lift the shadow lookup towards the sun, whichever way a face was wound
+      .replace("#include <shadowmap_vertex>", `
+        vec3 facing = inverseTransformDirection(transformedNormal, viewMatrix);
+        facing.y *= uFlip; worldPosition.y *= uFlip;
+        facing *= dot(facing, uSunward) < 0.0 ? -1.0 : 1.0;
+        transformedNormal = (viewMatrix * vec4(facing, 0.0)).xyz;
+        #include <shadowmap_vertex>`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vFold, vOwn; varying float vUp;\n${noiseGLSL}`)
+      .replace("#include <common>", `#include <common>\nvarying vec3 vFold, vOwn; varying float vUp; varying vec2 vWet; uniform sampler2D uSkin; uniform float uFlip;\n${noiseGLSL}`)
+      .replace("#include <shadowmap_pars_fragment>", shadowGLSL)
       .replace("#include <color_fragment>", `#include <color_fragment>
         vec3 w = vFold / max(fwidth(vFold), vec3(1e-4));
         float crease = 1.0 - smoothstep(0.4, 2.2, min(w.x, min(w.y, w.z)));
@@ -131,6 +140,8 @@ export function foldPaper(shape, front, back) {
         diffuseColor.rgb *= 0.97 + 0.07 * fibre + 0.05 * noise1(q * 5.0);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.6 + 0.34, crease * 0.45); // paper wears pale along a fold
         diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(0.0, 0.09, vUp + 0.03 * noise1(q * 9.0))); // soaked at the waterline`)
+      // alpha: how much of the pixel is paper standing clear of the water
+      .replace("#include <dithering_fragment>", "float clear = vUp - texture2D(uSkin, vWet).z;\nif (uFlip < 0.0) { if (clear < 0.0) discard; gl_FragColor.a = 1.0; }\nelse gl_FragColor.a = clamp(clear / max(fwidth(clear), 1e-4) + 0.5, 0.0, 1.0);")
       // thin paper lets some light through
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * 0.1;");
   };
