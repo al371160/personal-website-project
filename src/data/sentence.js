@@ -27,7 +27,7 @@ export const BRANCHES = {
   },
   reach: { say: "easy to reach", next: [...REACH, "resumeToo"] },
   happiest: { say: "happiest", next: ["water"] },
-  water: { label: "near water", icon: "water", to: "/water" },
+  water: { label: "near or in water", icon: "water", to: "/water" },
 
   experience: { say: ", with experience in", label: "with experience in", next: TOPICS },
   interfaces: { say: "interfaces, like", label: "interfaces", next: ["pennLabs", "pact", "aegis"] },
