@@ -322,7 +322,7 @@
   cursor: grabbing;
 }
 
-/* Shares the gallery's 2-column grid so the links line up with column 2 */
+/* Shares the gallery's grid so the links line up with column 2 */
 .intro-col--main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -818,6 +818,12 @@
 /* ======================= */
 /* RESPONSIVE HOME         */
 /* ======================= */
+@media (min-width: 901px) {
+  :root:not([data-theme="hellorobo"]) .intro-col--main {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .intro-col--main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -971,6 +977,47 @@
     font-size: 16px;
     white-space: nowrap;
   }
+}
+
+/* ======================= */
+/* FOOTER                  */
+/* ======================= */
+.app:has(> .footer) {
+  min-height: 100svh;
+}
+
+.footer {
+  position: sticky;
+  top: 100svh; /* on a page shorter than the window, drops to the bottom of it */
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 24px 0 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 25px;
+  border-top: 1px solid #1e1e1e;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.85);
+  transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 /* ======================= */

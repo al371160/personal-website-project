@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import GalleryCard from "./GalleryCard";
 
-// Desktop is two columns. The 560px breakpoint matches the single-column home layout.
+// Desktop is three columns, tablets two, phones one. First match wins; 900px matches the intro's breakpoint in App.css.
 const COLUMN_QUERIES = [
   { query: "(max-width: 560px)", columns: 1 },
+  { query: "(max-width: 900px)", columns: 2 },
 ];
 
 function getColumnCount() {
   const match = COLUMN_QUERIES.find(({ query }) => window.matchMedia(query).matches);
-  return match ? match.columns : 2;
+  return match ? match.columns : 3;
 }
 
 function useColumnCount() {
@@ -24,9 +25,9 @@ function useColumnCount() {
   return count;
 }
 
-export default function ProjectGallery({ projects, columns: fixedColumns, notes }) {
+export default function ProjectGallery({ projects, columns: fixedColumns, maxColumns = 3, notes }) {
   const responsiveCount = useColumnCount();
-  const columnCount = fixedColumns ?? responsiveCount;
+  const columnCount = fixedColumns ?? Math.min(responsiveCount, maxColumns);
 
   // Round-robin so cards read left-to-right, then down, while each column stacks tightly.
   const columns = Array.from({ length: columnCount }, () => []);

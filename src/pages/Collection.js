@@ -74,7 +74,7 @@ export default function Collection({ name, onReady, onProgress }) {
 
       <section className="archive-section">
         {lead && <ProjectGallery projects={[lead]} columns={1} notes={collection.notes} />}
-        <ProjectGallery projects={rest} columns={collection.columns} notes={collection.notes} />
+        <ProjectGallery projects={rest} columns={collection.columns} maxColumns={collection.maxColumns} notes={collection.notes} />
       </section>
     </main>
   );

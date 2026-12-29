@@ -1975,6 +1975,7 @@ export const COLLECTIONS = {
     unlisted: true,
     lead: true,
     theme: "hellorobo", // styled by [data-theme="hellorobo"] in App.css
+    maxColumns: 2, // its guidelines are drawn for two
     intro: ["Holiday greetings Hello Robo team,", "thank you for viewing my portfolio!"], // one entry per line
     description:
       "Work I picked for the Design intern role, showcasing handling of complete UX process in a large-team project, hardware and software product design skill, and proficiency with Blender, Claude and graphics pipelines.",

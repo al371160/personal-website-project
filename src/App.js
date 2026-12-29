@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { useCallback, useEffect, useState } from "react";
 
 import TopBar from "./components/TopBar";
+import Footer from "./components/Footer";
 import Detail from "./pages/Detail";
 import Hobbies from "./pages/Hobbies";
 import Playground from "./pages/Playground";
@@ -110,6 +111,7 @@ function AppContent() {
             element={<Hobbies onReady={handleReady} onProgress={handleProgress} />}
           />
         </Routes>
+        <Footer />
       </div>
     </>
   );
