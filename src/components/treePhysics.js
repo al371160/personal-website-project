@@ -4,11 +4,11 @@
 // away from the direction it grew in. Tips push each other apart, a light wind
 // moves everything, and a tug on one branch is felt down the trunk.
 const STEP = 1 / 120;
-const STRETCH = 70;
-const BEND = 30;
-const DAMPING = 3.1; // well under critical, so things wobble before they settle
-const PUSH = 1.5e6;
-const REACTION = 0.3; // how much a branch pulls back on what it grows from
+const STRETCH = 112;
+const BEND = 48;
+const DAMPING = 6.6; // well under critical, so things wobble a little before they settle
+const PUSH = 2.4e6; // against BEND, sets how far the branches spread: change them together
+const REACTION = 0.2; // how much a branch pulls back on what it grows from
 const WIND = 260;
 
 export function createTree() {
@@ -22,7 +22,7 @@ export function createTree() {
 
     for (const n of list) {
       const p = nodes.get(n.parent);
-      if (!p) { n.fx += (n.homeX - n.x) * 120; n.fy += (n.homeY - n.y) * 120; continue; }
+      if (!p) { n.fx += (n.homeX - n.x) * 190; n.fy += (n.homeY - n.y) * 190; continue; }
       const dx = n.x - p.x, dy = n.y - p.y, d = Math.hypot(dx, dy) || 1;
       const pull = -STRETCH * (d - Math.hypot(n.dx, n.dy));
       const fx = (dx / d) * pull + (n.dx - dx) * BEND;

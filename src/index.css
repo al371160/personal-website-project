@@ -7,6 +7,7 @@
 :root {
   --page-gutter: 28px;
   --page-max: 1500px;
+  --bar-text: 19px; /* the top bar, and the buttons at the bottom of the tree */
 
   /* Homepage pond models, read by PoolScene.js */
   --pond-size-all: 1.55; /* every model at once, 0.5 to 3 */
@@ -23,6 +24,9 @@
   --pond-size-boba: 1; /* boba cup, Orble Tea, 0.2 to 4 */
   --pond-size-creeper: 1.2; /* creeper, DuneCraft, 0.2 to 4 */
 }
+
+@media (max-width: 700px) { :root { --bar-text: 15px; } }
+@media (max-width: 360px) { :root { --bar-text: 13px; } }
 
 html {
   height: 100%;

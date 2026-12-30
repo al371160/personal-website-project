@@ -1915,10 +1915,12 @@ export const PLACEHOLDER_PROJECTS = [
 export const COLLECTIONS = {
   // Shipped, end-to-end work. One column so it reads as the headline.
   "case-studies": {
+    title: "Case Studies",
     columns: 1,
     slugs: ["penn-labs"],
   },
   explorations: {
+    title: "Explorations",
     intro:
       "The best ideas often come from \"looking at the fish,\" which is my process when asking questions for user feedback. This often results in novel yet logical ideas for interaction across interesting domains like geospatial representations, productivity and organization, cross-platform gaming controllers, and VR/AR interaction.",
     slugs: [
@@ -1931,6 +1933,7 @@ export const COLLECTIONS = {
     ],
   },
   graphics: {
+    title: "Graphics",
     intro:
       "I've made many games on the Unity game engine, mostly focused on crafting detailed art styles. Recently, I've been pivoting to fast-production games with a goal to capture a playerbase.",
     links: [{ label: "itch.io", href: "https://al371160.itch.io/" }],
@@ -1998,6 +2001,7 @@ export function collectionProjects(name) {
   return (COLLECTIONS[name]?.slugs || []).map(findProject).filter(Boolean);
 }
 
+// Shown on the More Work page: whatever the Projects page leaves out.
 export function moreWorkProjects() {
   const curated = new Set(
     Object.values(COLLECTIONS)
@@ -2005,4 +2009,13 @@ export function moreWorkProjects() {
       .flatMap((collection) => collection.slugs)
   );
   return projects.filter((project) => !curated.has(project.slug));
+}
+
+// The sections of the Projects page, in order.
+export function projectSections() {
+  return ["case-studies", "explorations", "graphics"].map((name) => ({
+    ...COLLECTIONS[name],
+    id: name,
+    projects: collectionProjects(name),
+  }));
 }

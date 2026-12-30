@@ -4,12 +4,23 @@ import { useCallback, useEffect, useState } from "react";
 import TopBar from "./components/TopBar";
 import Footer from "./components/Footer";
 import Detail from "./pages/Detail";
-import Hobbies from "./pages/Hobbies";
+import About from "./pages/About";
+import MoreWork from "./pages/MoreWork";
+import Projects from "./pages/Projects";
 import Playground from "./pages/Playground";
 import Collection from "./pages/Collection";
 import Tree from "./pages/Tree";
 import Water from "./pages/Water";
 import "./App.css";
+
+const OLD_SECTIONS = {
+  "/case-studies": "case-studies",
+  "/explorations": "explorations",
+  "/ui": "explorations",
+  "/design": "explorations",
+  "/graphics": "graphics",
+  "/games": "graphics",
+};
 
 function PageLoader({ isLoading, progress }) {
   return (
@@ -74,25 +85,12 @@ function AppContent() {
             path="/work/:slug"
             element={<Detail onReady={handleReady} onProgress={handleProgress} />}
           />
-          <Route
-            path="/case-studies"
-            element={<Collection name="case-studies" onReady={handleReady} onProgress={handleProgress} />}
-          />
-          <Route
-            path="/explorations"
-            element={<Collection name="explorations" onReady={handleReady} onProgress={handleProgress} />}
-          />
-          {/* old section urls */}
-          <Route path="/ui" element={<Navigate to="/explorations" replace />} />
-          <Route path="/design" element={<Navigate to="/explorations" replace />} />
-          <Route
-            path="/graphics"
-            element={<Collection name="graphics" onReady={handleReady} onProgress={handleProgress} />}
-          />
-          <Route
-            path="/games"
-            element={<Collection name="graphics" onReady={handleReady} onProgress={handleProgress} />}
-          />
+          <Route path="/projects" element={<Projects onReady={handleReady} onProgress={handleProgress} />} />
+          <Route path="/more-work" element={<MoreWork onReady={handleReady} onProgress={handleProgress} />} />
+          {/* these used to be pages of their own */}
+          {Object.entries(OLD_SECTIONS).map(([path, section]) => (
+            <Route key={path} path={path} element={<Navigate to={`/projects#${section}`} replace />} />
+          ))}
           {/* unlisted: each shared by link with a job application */}
           <Route
             path="/disney"
@@ -108,7 +106,7 @@ function AppContent() {
           />
           <Route
             path="/about"
-            element={<Hobbies onReady={handleReady} onProgress={handleProgress} />}
+            element={<About onReady={handleReady} onProgress={handleProgress} />}
           />
         </Routes>
         <Footer />

@@ -428,9 +428,6 @@ export default function WaterScene({ onFirstFrame }) {
   return (
     <div className="water" ref={wrapRef}>
       <h1 className="water-title">Alex likes the water</h1>
-      <Link to="/" className="water-exit" aria-label="Back to the tree">
-        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" /><path d="M10.5 10.5l9 9m0-9l-9 9" /></svg>
-      </Link>
       {/* keyboard access to the paper; shown on focus */}
       <nav className="pool-links" aria-label="Projects on the water">
         {PAPERS.map((p) => (

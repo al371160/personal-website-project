@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
-import { sectionId } from "../utils/sectionId";
 
 // How far down the screen a section's heading must rise to become the current one.
 const CURRENT_AT = 0.4;
 
-// Links to each titled section of a case study, for the sticky sidebar.
-// Turned on with `sectionLinks: true` on a project.
-export default function SectionLinks({ content }) {
-  const sections = content.filter(sectionId);
+// Links to the sections of a page ([{ id, title }]) for its sticky sidebar; the one on screen is lit.
+export default function SectionLinks({ sections }) {
   const [current, setCurrent] = useState(null);
-  const ids = sections.map(sectionId).join(" ");
+  const ids = sections.map(({ id }) => id).join(" ");
 
   useEffect(() => {
     const update = () => {
@@ -24,19 +21,27 @@ export default function SectionLinks({ content }) {
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    const resized = new ResizeObserver(update); // pictures loading move the sections too
+    resized.observe(document.body);
+    return () => { window.removeEventListener("scroll", update); resized.disconnect(); };
   }, [ids]);
+
+  // Scrolls there itself: following the hash would count as a page change and bring up the loader.
+  const goTo = (event, id) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+    window.history.replaceState(window.history.state, "", `#${id}`);
+  };
 
   return (
     <nav className="section-links" aria-label="Sections">
-      {sections.map((block) => {
-        const id = sectionId(block);
-        return (
-          <a key={id} href={`#${id}`} aria-current={current === id ? "true" : undefined}>
-            {block.title}
-          </a>
-        );
-      })}
+      {sections.map(({ id, title }) => (
+        <a key={id} href={`#${id}`} aria-current={current === id ? "true" : undefined} onClick={(event) => goTo(event, id)}>
+          {title}
+        </a>
+      ))}
     </nav>
   );
 }

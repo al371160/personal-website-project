@@ -1,78 +1,37 @@
-import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 const NAV_LINKS = [
-  { label: "Case Studies", to: "/case-studies" },
-  { label: "Explorations", to: "/explorations" },
-  { label: "Graphics", to: "/graphics" },
+  { label: "Projects", to: "/projects" },
+  { label: "More Work", to: "/more-work" },
+  { label: "About", to: "/about" },
 ];
 
 export default function TopBar() {
   const { pathname } = useLocation();
-  const onPlayground = pathname.startsWith("/playground");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const barRef = useRef(null);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    const handleKey = (event) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    const handlePointer = (event) => {
-      if (barRef.current && !barRef.current.contains(event.target)) {
-        setMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleKey);
-    document.addEventListener("pointerdown", handlePointer);
-    return () => {
-      document.removeEventListener("keydown", handleKey);
-      document.removeEventListener("pointerdown", handlePointer);
-    };
-  }, [menuOpen]);
-
-  const isActive = (to) => pathname.startsWith(to);
 
   return (
     <header className="topbar">
-      <div className="topbar-inner" ref={barRef}>
-        <Link to="/" className="topbar-logo">Alexander Liu</Link>
+      <div className="topbar-inner">
+        <div className="topbar-start">
+          {pathname.startsWith("/water") && (
+            <Link to="/" className="topbar-back" aria-label="Back to the tree">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7l-7 7 7 7" /></svg>
+            </Link>
+          )}
+          <Link to="/" className="topbar-logo">Alexander Liu</Link>
+        </div>
 
-        <button
-          type="button"
-          className="topbar-menu-btn"
-          aria-expanded={menuOpen}
-          aria-controls="topbar-nav"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? "Close" : "Menu"}
-        </button>
-
-        <nav
-          id="topbar-nav"
-          className={`topbar-nav${menuOpen ? " topbar-nav--open" : ""}`}
-        >
-          {NAV_LINKS.map((link) => (
+        <nav className="topbar-nav">
+          {NAV_LINKS.map(({ label, to }) => (
             <Link
-              key={link.to}
-              to={link.to}
-              className={`topbar-link${isActive(link.to) ? " topbar-link--active" : ""}`}
+              key={to}
+              to={to}
+              className={`topbar-link${pathname.startsWith(to) ? " topbar-link--active" : ""}`}
+              aria-current={pathname.startsWith(to) ? "page" : undefined}
             >
-              {link.label}
+              {label}
             </Link>
           ))}
-          <Link
-            to={onPlayground ? "/" : "/playground"}
-            className={`topbar-link${onPlayground ? " topbar-link--active" : ""}`}
-          >
-            {onPlayground ? "Back" : "More Work"}
-          </Link>
         </nav>
       </div>
     </header>

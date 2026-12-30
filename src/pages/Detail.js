@@ -6,6 +6,7 @@ import SectionLinks from "../components/SectionLinks";
 import VideoPlayer from "../components/VideoPlayer";
 import { useEffect, useRef } from "react";
 import { waitForMedia } from "../utils/waitForMedia";
+import { sectionId } from "../utils/sectionId";
 import { optimizeImage } from "../utils/cloudinary";
 
 const VIDEO_WIDTH = 2000;
@@ -112,7 +113,9 @@ export default function Detail({ onReady, onProgress }) {
               ))}
             </div>
           )}
-          {project.sectionLinks && <SectionLinks content={content} />}
+          {project.sectionLinks && (
+            <SectionLinks sections={content.filter(sectionId).map((block) => ({ id: sectionId(block), title: block.title }))} />
+          )}
         </aside>
 
         <div className="detail-content">

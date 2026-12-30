@@ -808,6 +808,119 @@
   text-decoration: none;
 }
 
+/* ======================= */
+/* PROJECTS                */
+/* ======================= */
+.projects {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  column-gap: 40px;
+  align-items: start;
+  padding: 40px 0 clamp(72px, 8vw, 110px);
+}
+
+.projects-sidebar {
+  position: sticky;
+  top: 100px;
+}
+
+.projects-sidebar h1,
+.projects-section h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.projects-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 88px;
+}
+
+.projects-section { scroll-margin-top: 100px; }
+
+.projects-intro {
+  max-width: 68ch;
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.projects-section .intro-list { margin-top: 14px; }
+.projects-section .intro-list a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.projects-section .gallery { margin-top: 24px; }
+.projects-section .gallery-meta { padding-top: 6px; line-height: 1.3; }
+
+@media (max-width: 800px) {
+  .projects { grid-template-columns: minmax(0, 1fr); row-gap: 44px; padding-top: 24px; }
+  .projects-sidebar { position: static; }
+  .projects-sidebar .section-links { display: flex; flex-flow: row wrap; gap: 8px 18px; margin-top: 14px; }
+  .projects-sections { gap: 64px; }
+}
+
+/* ======================= */
+/* MORE WORK, ABOUT        */
+/* ======================= */
+.more-work,
+.about { padding: 40px 0 clamp(72px, 8vw, 110px); }
+.more-work { padding-top: clamp(10px, 1.6vw, 18px); }
+
+.about h1 {
+  margin: 0 0 24px;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.about-copy {
+  max-width: 34em;
+  font-size: 20px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.85);
+}
+.about-copy p { margin: 0 0 1em; }
+.about-copy a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* only the picture; its title is over it while pointed at */
+.more-work .gallery,
+.more-work .gallery-column { gap: 12px; }
+.gallery-card--bare { position: relative; }
+button.gallery-card { width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+/* holds its place until it loads, so only pictures near the screen are fetched */
+button.gallery-card img:not([data-loaded]) { aspect-ratio: 4 / 3; background: #161616; }
+.gallery-card--bare .gallery-meta,
+.gallery-card--bare .gallery-soon-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 16px 18px;
+  background: linear-gradient(rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.72));
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.gallery-card--bare .gallery-title { font-size: 18px; }
+.gallery-card--bare:hover .gallery-title { text-decoration: none; }
+.gallery-card--bare:hover .gallery-meta,
+.gallery-card--bare:focus-visible .gallery-meta,
+.gallery-card--bare:hover .gallery-soon-overlay { opacity: 1; }
+/* nothing to hover with on a touch screen, so the titles stay */
+@media (hover: none) {
+  .gallery-card--bare .gallery-meta,
+  .gallery-card--bare .gallery-soon-overlay { opacity: 1; }
+}
+
 .collection-intro {
   display: flex;
   flex-direction: column;
@@ -886,9 +999,25 @@
 }
 
 
+.topbar-start { display: flex; align-items: center; }
+
+/* on the river: the way back to the tree. The arrow lines up with the page, the target is larger */
+.topbar-back {
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  padding: 11px;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+.topbar-back:hover { opacity: 1; }
+.topbar-back:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; border-radius: 50%; opacity: 1; }
+.topbar-back svg { display: block; width: 22px; height: 22px; fill: none; stroke: #ffffff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
 .topbar-logo {
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  font-size: 19px;
+  font-size: var(--bar-text);
+  white-space: nowrap;
   font-weight: 400;
   letter-spacing: -0.01em;
   color: rgba(255, 255, 255, 0.85);
@@ -913,7 +1042,8 @@
 /* ======================= */
 .topbar-link {
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  font-size: 19px;
+  font-size: var(--bar-text);
+  white-space: nowrap;
   font-weight: 400;
   letter-spacing: -0.01em;
   color: rgba(255, 255, 255, 0.85);
@@ -928,63 +1058,12 @@
   text-underline-offset: 4px;
 }
 
-.topbar-menu-btn {
-  display: none;
-  align-items: center;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.85);
-  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.topbar-menu-btn:hover {
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.45);
-}
-
 @media (max-width: 700px) {
-  .topbar-menu-btn {
-    display: inline-flex;
-  }
-
-  .topbar-nav {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    min-width: 190px;
-    padding: 6px 0;
-    background: rgba(14, 14, 14, 0.98);
-    border: 1px solid #262626;
-    border-radius: 8px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px);
-    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
-  }
-
-  .topbar-nav--open {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
-
-  .topbar-nav .topbar-link {
-    padding: 10px 18px;
-    font-size: 16px;
-    white-space: nowrap;
-  }
+  .topbar-nav { gap: 14px; }
+  .topbar-back + .topbar-logo { display: none; } /* both lead to the tree */
+}
+@media (max-width: 360px) {
+  .topbar-nav { gap: 10px; }
 }
 
 /* ======================= */
@@ -1589,7 +1668,7 @@
   justify-content: space-between;
   width: 100%;
   padding: 14px 20px;
-  border-radius: 0;
+  border-radius: 999px;
   background: #1a1a1a;
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   font-size: 15px;
@@ -2256,7 +2335,7 @@
   align-self: flex-start;
   align-items: center;
   gap: 10px;
-  padding: 8px 14px;
+  padding: 8px 18px;
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   font-size: 18px;
   font-weight: 500;
@@ -2264,6 +2343,7 @@
   color: #ffffff;
   background: transparent;
   border: 1px solid #ffffff;
+  border-radius: 999px;
   text-decoration: none;
 }
 
@@ -2363,7 +2443,6 @@
 
 [data-theme="hellorobo"] .topbar-logo,
 [data-theme="hellorobo"] .topbar-link,
-[data-theme="hellorobo"] .topbar-menu-btn,
 [data-theme="hellorobo"] .intro-list a,
 [data-theme="hellorobo"] .gallery-title {
   font-family: var(--hr-sans);
@@ -2371,11 +2450,6 @@
   font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--hr-ink);
-}
-
-[data-theme="hellorobo"] .topbar-menu-btn {
-  border-color: var(--hr-line);
-  border-radius: 0;
 }
 
 [data-theme="hellorobo"] .topbar-logo:hover,
@@ -2577,15 +2651,6 @@
 }
 
 @media (max-width: 700px) {
-  [data-theme="hellorobo"] .topbar-nav {
-    background: var(--hr-bg);
-    border-color: var(--hr-line);
-    border-radius: 0;
-    box-shadow: none;
-  }
-}
-
-@media (max-width: 700px) {
   /* One column: greeting, description, then the keyboard under them.
      Backgrounds cover the center guidelines. */
   [data-theme="hellorobo"] .intro-col--main { --intro-pad: 72px; }
@@ -2778,6 +2843,23 @@
 .water-icon { display: block; width: 100%; height: 100%; background: linear-gradient(#1f6f8b, #0b3346); }
 .water-icon canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
 
+/* a ring of pictures turning on the "riding a carousel" branch */
+.carousel-icon { display: grid; place-items: center; width: 100%; height: 100%; background: #1d1d1d; perspective: calc(var(--dot) * 2.4); }
+.carousel-ring { position: relative; width: 0; height: 0; transform-style: preserve-3d; animation: carousel-turn 16s linear infinite; }
+.tree-dot .carousel-ring img {
+  position: absolute;
+  width: calc(var(--dot) * 0.28);
+  height: calc(var(--dot) * 0.28);
+  max-width: none;
+  margin: calc(var(--dot) * -0.14);
+  transform: rotateY(var(--angle)) translateZ(calc(var(--dot) * 0.36));
+}
+@keyframes carousel-turn {
+  from { transform: rotateX(-14deg) rotateY(0); }
+  to { transform: rotateX(-14deg) rotateY(-360deg); }
+}
+@media (prefers-reduced-motion: reduce) { .carousel-ring { animation: none; transform: rotateX(-14deg); } }
+
 /* a ring says the sentence can be picked up again from here */
 .tree-node[data-restart]:not(.tree-node--picture) { --scale: var(--keep, 1); }
 
@@ -2798,17 +2880,22 @@
 /* which way the tree grows */
 .tree-turn {
   position: absolute;
-  right: var(--page-gutter);
+  right: max(var(--page-gutter), calc((100% - var(--page-max)) / 2)); /* the same edge as the top bar */
   bottom: 24px;
+  font-size: var(--bar-text); /* everything here is sized from it, so it scales with the top bar */
   display: flex;
+  align-items: center;
   gap: 2px;
   cursor: default;
 }
 
 .tree-turn button {
-  width: 44px;
-  height: 44px;
-  padding: 10px;
+  display: grid;
+  place-items: center;
+  width: max(2.3em, 40px);
+  height: max(2.3em, 40px);
+  padding: 0;
+  font: inherit;
   border: 0;
   border-radius: 10px;
   background: none;
@@ -2821,8 +2908,26 @@
 .tree-turn button:hover { opacity: 0.8; }
 .tree-turn button[aria-pressed="true"] { opacity: 1; }
 .tree-turn button:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; opacity: 1; }
-.tree-turn svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.tree-turn svg { display: block; width: 1.26em; height: 1.26em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .tree-turn circle { fill: currentColor; stroke: none; }
+
+.tree-projects {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  height: max(2.3em, 40px);
+  margin-left: 0.6em;
+  padding: 0 0.95em 0 1.15em;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0e0e0e;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background 0.2s ease;
+}
+.tree-projects:hover { background: #dcdcdc; }
+.tree-projects:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.tree-projects svg { width: 1.05em; height: 1.05em; stroke-width: 1.8; stroke-linejoin: round; }
 
 /* drawn on the canvas; this is for screen readers */
 .tree-sentence {
@@ -2879,21 +2984,7 @@
 }
 .water-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 /* for screen readers */
+.more-work h1,
 .water-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* the way out: a circled x, like the one on the tree */
-.water-exit {
-  position: absolute;
-  left: calc(var(--page-gutter) - 8px); /* the circle lines up with the page, the target is larger */
-  bottom: 16px;
-  width: 44px;
-  height: 44px;
-  padding: 8px;
-  box-sizing: border-box;
-}
-.water-exit svg { display: block; width: 28px; height: 28px; overflow: visible; fill: none; stroke: #ffffff; stroke-width: 1.8; stroke-linecap: round; }
-.water-exit circle { fill: #0e0e0e; stroke-width: 1.4; transition: fill 0.2s ease; }
-.water-exit:hover circle { fill: #ffffff; }
-.water-exit:hover path { stroke: #0e0e0e; }
-.water-exit:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; border-radius: 50%; }
 .water-failed { max-width: 60ch; padding: 20vh var(--page-gutter); }
 .water-failed a { text-decoration: underline; text-underline-offset: 4px; }

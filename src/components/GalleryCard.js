@@ -7,10 +7,11 @@ import VideoPlayer from "./VideoPlayer";
 const CARD_WIDTH = 1200;
 const PREVIEW_SECONDS = 8;
 
-export default function GalleryCard({ slug, title, hero, note, featured = false, comingSoon = false }) {
+export default function GalleryCard({ slug, title, hero, note, featured = false, comingSoon = false, titleOnHover = false, onOpen }) {
   const videoRef = useRef(null);
   const isVideo = hero?.type === "video";
-  const featuredClass = featured ? " gallery-card--featured" : "";
+  // titleOnHover: only the picture, with the title over it while pointed at
+  const featuredClass = `${featured ? " gallery-card--featured" : ""}${titleOnHover ? " gallery-card--bare" : ""}`;
 
   // Unfinished projects: not a link; hovering darkens the thumbnail and says so.
   if (comingSoon) {
@@ -25,19 +26,24 @@ export default function GalleryCard({ slug, title, hero, note, featured = false,
             <VideoPlayer src={hero.src} width={CARD_WIDTH} duration={PREVIEW_SECONDS} mode="hover" title={title} />
           )}
           <span className="gallery-soon-overlay" aria-hidden="true">
-            Coming soon!
+            {titleOnHover ? `${title}, coming soon` : "Coming soon!"}
           </span>
         </div>
-        <div className="gallery-meta">
-          <span className="gallery-title">{title}</span>
-        </div>
+        {!titleOnHover && (
+          <div className="gallery-meta">
+            <span className="gallery-title">{title}</span>
+          </div>
+        )}
       </div>
     );
   }
 
+  // with onOpen, a button; otherwise a link to the project's page
+  const Card = onOpen ? "button" : Link;
+
   return (
-    <Link
-      to={`/work/${slug}`}
+    <Card
+      {...(onOpen ? { type: "button", onClick: onOpen } : { to: `/work/${slug}` })}
       className={`gallery-card${featuredClass}`}
       onMouseEnter={isVideo ? () => videoRef.current?.play() : undefined}
       onMouseLeave={isVideo ? () => videoRef.current?.pause() : undefined}
@@ -53,13 +59,13 @@ export default function GalleryCard({ slug, title, hero, note, featured = false,
             title={title}
           />
         ) : (
-          <img src={optimizeImage(hero?.src, CARD_WIDTH)} alt={title} />
+          <img src={optimizeImage(hero?.src, CARD_WIDTH)} alt={title} loading={onOpen ? "lazy" : undefined} onLoad={onOpen && ((event) => { event.target.dataset.loaded = "true"; })} />
         )}
       </div>
       <div className="gallery-meta">
         <span className="gallery-title">{title}</span>
       </div>
       {note && <p className="gallery-note">{note}</p>}
-    </Link>
+    </Card>
   );
 }

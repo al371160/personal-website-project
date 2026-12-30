@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { BRANCHES, ROOT, THANKS_AFTER } from "../data/sentence";
 import { projects } from "../data/projects";
 import { optimizeImage, videoPoster } from "../utils/cloudinary";
 import { createTree, thickness } from "./treePhysics";
 import WaterIcon from "./WaterIcon";
+import CarouselIcon from "./CarouselIcon";
 
 const GROUND = "ground"; // where the first branch, "Alex is", grows from
 const explored = new Set(); // projects picked this visit; kept while moving between pages
@@ -20,6 +21,7 @@ const kept = {
 };
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const CAROUSEL = ["pact", "minecraft", "orble-tea", "saturn", "nasa-apps", "clockwork-climb"]; // on the carousel's icon
 const hasPicture = (id) => Boolean(BRANCHES[id].slug || BRANCHES[id].icon);
 
 function picture(slug) {
@@ -85,8 +87,9 @@ function measures({ w, h }, down) {
     phone,
     font: phone ? (down ? 21 : 23) : 32,
     reach: phone ? 76 : 190,        // how far the choices are from the joint
-    room: phone ? 232 : 480,        // space kept free for the choices and their labels
-    start: phone ? 26 : 56,         // where the sentence begins
+    room: phone ? 214 : 480,        // space kept free for the choices and their labels
+    roomPictures: phone ? 262 : 480, // the same, when they are pictures
+    start: Math.max(28, (w - 1500) / 2), // the sentence begins at the page's left edge: --page-gutter and --page-max in index.css
     speed: phone ? 420 : 820,       // writing, px per second
     // growing down: the words sit in short level lines beside the branch
     wrap: phone ? w / 2 - 34 : 400,
@@ -224,6 +227,7 @@ export default function SentenceTree() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.font = v.font;
     const byKey = new Map(nodes.map((n) => [n.key, n]));
+    v.pictures = nodes.some((n) => n.state === "open" && n.id !== "exit" && hasPicture(n.id));
     v.info = new Map(nodes.map((n) => {
       if (!n.text || (down && n.key === ROOT)) return [n.key, { state: n.state }];
       if (down) {
@@ -376,7 +380,7 @@ export default function SentenceTree() {
 
       // the sentence starts at the left edge, then slides along to keep the choices in view
       const at = tip.held ? v.lock : pen || tip;
-      let z = 1, goalX = Math.min(m.start, size.w - m.room - at.x), goalY = size.h * 0.5 - at.y;
+      let z = 1, goalX = Math.min(m.start, size.w - (v.pictures ? m.roomPictures : m.room) - at.x), goalY = size.h * 0.5 - at.y;
       if (down) {
         // the root starts at the top, then the tree slides up to keep the choices in view
         goalX = size.w / 2 - (m.phone ? 10 : 0) - at.x;
@@ -397,6 +401,8 @@ export default function SentenceTree() {
         const head = 30; // clear of the menu
         z = Math.max(0.2, Math.min(1, (size.w - 32) / (right - left), (size.h - head - 24) / (bottom - top)));
         goalX = size.w / 2 - ((left + right) / 2) * z;
+        // stays at the page's left edge while it fits from there
+        if (!down && z === 1 && m.start + right <= size.w - 16) goalX = m.start;
         goalY = (size.h + head - 24) / 2 - ((top + bottom) / 2) * z;
       }
       const ease = v.placed && !still ? 1 - Math.exp(-dt * 4) : 1;
@@ -570,6 +576,7 @@ export default function SentenceTree() {
             <span className="tree-dot">
               {src && <img src={src} alt="" draggable={false} />}
               {icon === "water" && <WaterIcon />}
+              {icon === "carousel" && <CarouselIcon pictures={CAROUSEL.map(picture)} />}
               {node.id === "exit" && <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10.5 10.5l9 9m0-9l-9 9" /></svg>}
             </span>
             {node.id !== "exit" && <span className="tree-label">{node.id === "copied" ? note : slug ? name : label || say}</span>}
@@ -577,18 +584,22 @@ export default function SentenceTree() {
         );
       })}
       <div
-        className="tree-turn" role="group" aria-label="Direction the tree grows"
+        className="tree-turn"
         onPointerDown={(event) => event.stopPropagation()}
         onClick={(event) => event.stopPropagation()}
       >
         {[false, true].map((way) => (
-          <button key={String(way)} type="button" aria-pressed={down === way} aria-label={way ? "Grow down" : "Grow right"} onClick={() => turn(way)}>
+          <button key={String(way)} type="button" aria-pressed={down === way} aria-label={way ? "Grow the tree down" : "Grow the tree right"} onClick={() => turn(way)}>
             <svg viewBox="0 0 24 24" aria-hidden="true" style={way ? { transform: "rotate(90deg)" } : undefined}>
               <path d="M4 12h15M8 12c5 0 5-6 10-6M8 12c5 0 5 6 10 6" />
               <circle cx="4" cy="12" r="1.6" /><circle cx="19" cy="6" r="1.6" /><circle cx="20" cy="12" r="1.6" /><circle cx="19" cy="18" r="1.6" />
             </svg>
           </button>
         ))}
+        <Link to="/projects" className="tree-projects" draggable={false}>
+          Projects
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6l6 6-6 6" /></svg>
+        </Link>
       </div>
     </section>
   );

@@ -5,7 +5,8 @@
 //   next   the branches that grow from it, as many as you like
 //   slug   a project: its picture is on the branch
 //   name   a project's label
-//   icon   "water": moving light in place of a project picture (WaterIcon.js)
+//   icon   "water": moving light in place of a project picture (WaterIcon.js);
+//          "carousel": a turning ring of project pictures (CarouselIcon.js)
 //   href   a link that opens when the branch is picked
 //   to     a page of this site that opens when the branch is picked
 //   copies text put on the clipboard when the branch is picked
@@ -26,8 +27,9 @@ export const BRANCHES = {
     next: ["experience", "resume", "reachToo"],
   },
   reach: { say: "easy to reach", next: [...REACH, "resumeToo"] },
-  happiest: { say: "happiest", next: ["water"] },
+  happiest: { say: "happiest", next: ["water", "carousel"] },
   water: { label: "near or in water", icon: "water", to: "/water" },
+  carousel: { label: "riding a carousel", icon: "carousel", to: "/playground" },
 
   experience: { say: ", with experience in", label: "with experience in", next: TOPICS },
   interfaces: { say: "interfaces, like", label: "interfaces", next: ["pennLabs", "pact", "aegis"] },
@@ -56,7 +58,7 @@ export const BRANCHES = {
     label: "and thank you for exploring",
     next: ["moreWork"],
   },
-  moreWork: { label: "see more work", to: "/playground" },
+  moreWork: { label: "see more work", to: "/more-work" },
 
   exit: { label: "See the path so far", exits: true }, // the circled x, added to the newest joint
 

@@ -25,7 +25,7 @@ function useColumnCount() {
   return count;
 }
 
-export default function ProjectGallery({ projects, columns: fixedColumns, maxColumns = 3, notes }) {
+export default function ProjectGallery({ projects, columns: fixedColumns, maxColumns = 3, notes, titlesOnHover }) {
   const responsiveCount = useColumnCount();
   const columnCount = fixedColumns ?? Math.min(responsiveCount, maxColumns);
 
@@ -49,6 +49,8 @@ export default function ProjectGallery({ projects, columns: fixedColumns, maxCol
               note={notes?.[project.slug]}
               featured={i === 0}
               comingSoon={project.comingSoon}
+              titleOnHover={titlesOnHover}
+              onOpen={project.onOpen}
             />
           ))}
         </div>

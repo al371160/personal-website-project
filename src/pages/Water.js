@@ -12,7 +12,7 @@ class Fallback extends Component {
     if (!this.state.failed) return this.props.children;
     return (
       <p className="water-failed">
-        This page needs WebGL, which isn't available here. The projects on it are all in <Link to="/case-studies">Case Studies</Link>.
+        This page needs WebGL, which isn't available here. The projects on it are all in <Link to="/projects">Projects</Link>.
       </p>
     );
   }

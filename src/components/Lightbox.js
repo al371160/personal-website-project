@@ -73,7 +73,7 @@ export default function Lightbox({ item, onClose }) {
   }, []);
 
   const formattedDate = date
-    ? new Date(date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+    ? new Date(date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
     : null;
 
   return (
