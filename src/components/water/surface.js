@@ -240,6 +240,25 @@ const SURFACE_FRAG = /* glsl */ `
   }
 `;
 
+// the same swell as WAVES, for things that float on it
+const fract = (v) => v - Math.floor(v);
+const hash = (x, y) => {
+  let a = fract(x * 0.1031), b = fract(y * 0.1031), c = a;
+  const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33);
+  a += d; b += d; c += d;
+  return fract((a + b) * c);
+};
+const noise = (x, y) => {
+  const i = Math.floor(x), j = Math.floor(y), s = (f) => f * f * f * (f * (f * 6 - 15) + 10), u = s(x - i), v = s(y - j);
+  return ((hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v) * 2 - 1;
+};
+const swellAt = (x, z, t) => {
+  if (!SWELL) return 0;
+  const px = x + 60 - FLOW[0] * t, pz = z + 60 - FLOW[1] * t, ax = 0.8 * px + 0.6 * pz, az = -0.6 * px + 0.8 * pz;
+  const y = pz + 0.2 * noise(px * 0.7 + t * 0.1, pz * 0.7 + t * 0.1);
+  return SWELL * (0.026 * noise(px * 0.8 + t * 0.2, y * 1.1 + t * 0.12) + 0.011 * noise(ax * 2.1 - t * 0.34, az * 2.1 + t * 0.25));
+};
+
 export function createWater(renderer, sun) {
   const size = new THREE.Vector2(AREA.w, AREA.d);
   const target = (w, h, extra) => new THREE.WebGLRenderTarget(w, h, {
@@ -291,12 +310,12 @@ export function createWater(renderer, sun) {
     // for materials that lie under the water
     uniforms: { uLightMap: { value: light.texture }, uLit: lit, uLean: lean, uSkin: { value: skin.texture }, uSize: { value: size }, uFlip: { value: 1 } }, // uFlip: -1 while drawing the reflection
     disturb(x, z, radius, amount) { idle = 0; if (queue.length < 160) queue.push([x, z, radius, amount]); },
-    // height of the ripples (a frame or two old), for things that float
+    // height of the water (its ripples a frame or two old), for things that float
     heightAt(x, z) {
       const [w, h] = READ;
       const gx = Math.min(w - 1.001, Math.max(0, (x / AREA.w + 0.5) * w - 0.5)), gz = Math.min(h - 1.001, Math.max(0, (z / AREA.d + 0.5) * h - 0.5));
       const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz, i = iz * w + ix;
-      return (heights[i] * (1 - fx) + heights[i + 1] * fx) * (1 - fz) + (heights[i + w] * (1 - fx) + heights[i + w + 1] * fx) * fz;
+      return (heights[i] * (1 - fx) + heights[i + 1] * fx) * (1 - fz) + (heights[i + w] * (1 - fx) + heights[i + w + 1] * fx) * fz + swellAt(x, z, time.value);
     },
     update(dt, clock) {
       time.value = clock;
