@@ -32,7 +32,7 @@ export const BRANCHES = {
   carousel: { label: "riding a carousel", icon: "carousel", to: "/playground" },
 
   experience: { say: ", with experience in", label: "with experience in", next: TOPICS },
-  interfaces: { say: "interfaces, like", label: "interfaces", next: ["pennLabs", "pact", "aegis"] },
+  interfaces: { say: "interfaces, like", label: "interfaces", next: ["pennLabs", "pact"] },
   games: { say: "games, like", label: "games", next: ["clockwork", "saturn", "doodle"] },
   graphics: { say: "computer graphics, like", label: "computer graphics", next: ["dunecraft", "saturn", "pact"] },
   brands: { say: "branding, like", label: "branding", next: ["racing", "orble"] },
@@ -40,7 +40,6 @@ export const BRANCHES = {
 
   pennLabs: { slug: "penn-labs", name: "Penn Labs", say: "a club dashboard for Penn Labs, redesigned around what officers told us", next: AFTER_PROJECT },
   pact: { slug: "pact", name: "Pact", say: "the map inside Pact, made from real street data and custom shaders", next: AFTER_PROJECT },
-  aegis: { slug: "nasa-apps", name: "AEGIS", say: "AEGIS, medical software for spacewalks", next: AFTER_PROJECT },
   dunecraft: { slug: "minecraft", name: "DuneCraft", say: "DuneCraft, a voxel world written from scratch in C++", next: AFTER_PROJECT },
   saturn: { slug: "saturn", name: "Saturn", say: "Saturn, an indie game he's building in public", next: AFTER_PROJECT },
   clockwork: { slug: "clockwork-climb", name: "Clockwork Climb", say: "Clockwork Climb, a puzzle where you draw the bounces", next: AFTER_PROJECT },

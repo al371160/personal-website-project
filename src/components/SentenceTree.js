@@ -21,7 +21,7 @@ const kept = {
 };
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const CAROUSEL = ["pact", "minecraft", "orble-tea", "saturn", "nasa-apps", "clockwork-climb"]; // on the carousel's icon
+const CAROUSEL = ["pact", "minecraft", "orble-tea", "saturn", "clockwork-climb"]; // on the carousel's icon
 const hasPicture = (id) => Boolean(BRANCHES[id].slug || BRANCHES[id].icon);
 
 function picture(slug) {

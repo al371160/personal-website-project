@@ -13,7 +13,6 @@ import { foldPaper } from "./origami";
 const PAPERS = [
   { slug: "pact", shape: "crane", paper: [0xc8321f, 0xf3ebdd] },
   { slug: "penn-electric-racing", shape: "boat", paper: [0xf4efe4, 0xb3202c] },
-  { slug: "nasa-apps", shape: "plane", paper: [0xf2efe8, 0x33557f] },
   { slug: "orble-tea", shape: "cup", paper: [0xd9a3a0, 0xf6ead6] },
   { slug: "minecraft", shape: "cube", paper: [0x5f8f3e, 0x86ad55] },
   { slug: "saturn", shape: "star", paper: [0xe0a92e, 0xf0cd72] },
@@ -29,7 +28,7 @@ const PAPERS = [
 
 const SUN = new THREE.Vector3(-0.42, 1, -0.28).normalize();
 // where each one crosses the middle: 0 is the top of the view, 1 the bottom
-const LANES = [0.5, 0.12, 0.72, 0.3, 0.9, 0.04, 0.6, 0.2, 0.8];
+const LANES = [0.5, 0.12, 0.72, 0.3, 0.9, 0.04, 0.6, 0.2];
 // how sparse the paper is: the trip round, in widths of the view. At 1 every paper is
 // always in view; at 2 about half are, the rest waiting out of sight
 const SPREAD = 2.2;
